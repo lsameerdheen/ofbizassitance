@@ -1,0 +1,25 @@
+spec: OFBiz-WORKEFFORT-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  work:
+    path: 05-work/
+    files: [05.1-work-effort-create.md, 05.2-work-effort-assign.md]
+    clause: 5
+  time:
+    path: 06-time/
+    files: [06.1-time-entry.md, 06.2-timesheet-approve.md]
+    clause: 6
+  progress:
+    path: 07-progress/
+    files: [07.1-work-effort-status.md, 07.2-work-effort-report.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-work-effort-close.md, 08.2-work-effort-archive.md]
+    clause: 8

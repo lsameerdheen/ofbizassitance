@@ -1,0 +1,33 @@
+spec: OFBiz-ACCT-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  invoicing:
+    path: 05-invoicing/
+    files: [05.1-invoice-create.md, 05.2-invoice-status.md]
+    clause: 5
+  payments:
+    path: 06-payments/
+    files: [06.1-payment-apply.md, 06.2-payment-settle.md]
+    clause: 6
+  ledger:
+    path: 07-ledger/
+    files: [07.1-gl-post.md, 07.2-fin-account-reconcile.md]
+    clause: 7
+  budgeting:
+    path: 08-budgeting/
+    files: [08.1-budget-create.md, 08.2-budget-review.md]
+    clause: 8
+  assets:
+    path: 09-assets/
+    files: [09.1-fixed-asset.md]
+    clause: 9
+  closure:
+    path: 10-closure/
+    files: [10.1-period-close.md, 10.2-period-archive.md]
+    clause: 10

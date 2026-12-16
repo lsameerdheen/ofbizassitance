@@ -1,0 +1,35 @@
+---
+name: carrier_route
+description: Select a shipping carrier and route for the packages in a shipment.
+---
+
+# Carrier Selection & Routing
+
+This skill manages the selection of the optimal transport provider and path for the shipment's parcels.
+
+## Purpose
+To determine how items will be moved from the warehouse to the final destination.
+
+## Preconditions
+- A valid `shipment_id` must be provided.
+- All packages in the shipment must have been created and assigned contents (status: `SHIPMENT_PACKED`).
+
+## Procedure
+1. Retrieve all parcels for the given shipment.
+2. Fetch available carriers and their respective rates/routes.
+3. Select the best carrier based on cost, speed, or specific client requirements.
+4. Assign a tracking number to each package.
+5. Update the shipment status to `SHIPMENT_SHIPPED`.
+
+## Postconditions
+- Carrier details are linked to the shipment.
+- Tracking numbers are assigned and verified.
+- Shipment is marked as shipped in the system.
+
+## Constraints
+- **R-SHP-002**: No shipment can be marked as "Shipped" until every package has a valid tracking number.
+- Selection must comply with any specific carrier restrictions for certain locations.
+
+## Evidence
+- Carrier ID and selected route details.
+- List of assigned tracking numbers.

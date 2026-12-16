@@ -1,0 +1,25 @@
+spec: OFBiz-PARTY-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  party:
+    path: 05-party/
+    files: [05.1-party-create.md, 05.2-party-roles.md]
+    clause: 5
+  contact:
+    path: 06-contact/
+    files: [06.1-contact-mech.md, 06.2-party-relationship.md]
+    clause: 6
+  vendors:
+    path: 07-vendors/
+    files: [07.1-vendor-onboard.md, 07.2-supplier-rating.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-party-deactivate.md, 08.2-party-archive.md]
+    clause: 8

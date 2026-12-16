@@ -1,0 +1,33 @@
+---
+name: picklist_generate
+description: Generate a picklist for the items included in a shipment to facilitate warehouse collection.
+---
+
+# Generate Picklist
+
+This skill generates an internal document (picklist) that tells warehouse staff which items need to be picked and from where.
+
+## Purpose
+To streamline the gathering of products into fulfillment areas.
+
+## Preconditions
+- A valid `shipment_id` must be provided.
+- The shipment must be in a status allowing picklist generation (e.g., `SHIPMENT_INPUT`).
+
+## Procedure
+1. Retrieve the items for the given shipment.
+2. Generate a `picklist` record linked to the shipment.
+3. Create `picklist_item` entries mapping each item to its specific warehouse location.
+4. Set status to `PICKLIST_CREATED`.
+
+## Postconditions
+- A unique picklist ID is created.
+- The system marks the items as "Reserved for Pick" in the inventory count.
+
+## Constraints
+- **R-SHP-003**: Ensure quantity picked doesn't exceed available stock.
+- All items must have a valid location code assigned before picking starts.
+
+## Evidence
+- Picklist ID from the system.
+- Confirmation of item allocation to the picklist.

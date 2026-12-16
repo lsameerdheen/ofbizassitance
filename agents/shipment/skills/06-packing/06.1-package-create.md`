@@ -1,0 +1,33 @@
+---
+name: package_create
+description: Create shipment packages by bundling items and preparing them for transport.
+---
+
+# Pack & Create Packages
+
+This skill manages the grouping of individual items into physical units (e.g., boxes, pallets) for transportation.
+
+## Purpose
+To organize items into manageable containers and assign them to specific shipping parcels.
+
+## Preconditions
+- A valid `shipment_id` must be provided.
+- The shipment must have an associated picklist with a status of `PICKLIST_READY`.
+
+## Procedure
+1. Identify the set of items that need packing for a given shipment.
+2. Create one or more `shipment_package` records based on available dimensions and weights.
+3. Map each item to a specific package (creating `shipment_package_content`).
+4. Assign a tracking number if applicable (though this may also occur during carrier selection).
+
+## Postconditions
+- Packages are created with unique IDs.
+- Items are logically linked to their respective containers.
+
+## Constraints
+- **R-SHP-004**: All content items in a package must share the same `shipment_id`.
+- Each package must not exceed maximum weight or dimension limits of its assigned container type.
+
+## Evidence
+- List of created Package IDs.
+- Mapping report for item to package assignment.

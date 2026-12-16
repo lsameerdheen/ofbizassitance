@@ -1,0 +1,25 @@
+spec: OFBiz-MARKETING-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  campaigns:
+    path: 05-campaigns/
+    files: [05.1-campaign-create.md, 05.2-campaign-roles.md]
+    clause: 5
+  segments:
+    path: 06-segments/
+    files: [06.1-contact-list-segment.md, 06.2-subscription.md]
+    clause: 6
+  opportunities:
+    path: 07-opportunities/
+    files: [07.1-sales-opportunity.md, 07.2-tracking-code.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-campaign-close.md, 08.2-campaign-archive.md]
+    clause: 8

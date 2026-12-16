@@ -1,0 +1,25 @@
+spec: OFBiz-CONTENT-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  authoring:
+    path: 05-authoring/
+    files: [05.1-content-create.md, 05.2-content-approval.md]
+    clause: 5
+  web:
+    path: 06-web/
+    files: [06.1-web-site-page.md, 06.2-publish-point.md]
+    clause: 6
+  survey:
+    path: 07-survey/
+    files: [07.1-survey-define.md, 07.2-survey-response.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-content-unpublish.md, 08.2-content-archive.md]
+    clause: 8

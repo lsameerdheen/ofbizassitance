@@ -1,0 +1,34 @@
+spec: OFBiz-ORD-O2C-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  quote:
+    path: 05-quote/
+    files: [05.1-quote-create.md, 05.2-quote-convert.md]
+    clause: 5
+  order-lifecycle:
+    path: 06-order-lifecycle/
+    files: [06.1-order-create.md, 06.2-order-approve.md,
+            06.3-order-hold-release.md, 06.4-order-amend.md,
+            06.5-order-cancel.md]
+    clause: 6
+  fulfilment:
+    path: 07-fulfilment/
+    files: [07.1-inventory-allocate.md, 07.2-picklist-create.md,
+            07.3-picking-confirm.md, 07.4-packslip-create.md,
+            07.5-order-ship.md]
+    clause: 7
+  invoicing-returns:
+    path: 08-invoicing-returns/
+    files: [08.1-invoice-generate.md, 08.2-return-process.md,
+            08.3-creditmemo-issue.md]
+    clause: 8
+  closure:
+    path: 09-closure/
+    files: [09.1-order-close.md, 09.2-order-archive.md]
+    clause: 9

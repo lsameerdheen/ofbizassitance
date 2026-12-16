@@ -1,0 +1,230 @@
+# TASK: Generate OFBiz domain agents from generation documents
+
+You are a senior engineer generating a family of OFBiz domain agents. Work
+strictly from the attached domain generation documents and the two existing
+reference implementations. **Do not invent, rename, or deviate from any
+instruction without asking me for approval first** (see APPROVAL GATE).
+
+## 0. Inputs
+
+Domain generation documents (all in the working directory):
+
+| # | File | Domain folder | Port |
+|---|------|---------------|------|
+| 1 | `purchase_order_domain.md` | `agents/purchaseorder/` (P2P) — **REFERENCE, already built** | 8090 |
+| 2 | `accounting_domain.md` | `agents/accounting/` | 8091 |
+| 3 | `shipment_domain.md` | `agents/shipment/` | 8092 |
+| 4 | `fecility_inventory_domain.md` | `agents/facility_inventory/` | 8093 |
+| 5 | `party_domain.md` | `agents/party/` | 8094 |
+| 6 | `product_domain.md` | `agents/product/` | 8095 |
+| 7 | `marketing_domain.md` | `agents/marketing/` | 8096 |
+| 8 | `humanres_domain.md` | `agents/humanres/` | 8097 |
+| 9 | `content_domain.md` | `agents/content/` | 8098 |
+| 10 | `security_domain.md` | `agents/security/` | 8099 |
+| 11 | `other_domain.md` | `agents/other/` | 8100 |
+| 12 | `workeffort_domain.md` | `agents/workeffort/` | 8101 |
+| 13 | `architecture.md` | cross-cutting flow note (domain routing, frontend) | — |
+
+Reference implementations to mirror (source of truth for shape):
+- `agents/orders/` (O2C)
+- `agents/purchaseorder/` (P2P) — already complete; use as the canonical
+  blueprint for server / workflow / orchestrator / subagents / skills / tools.
+
+Supporting inputs named inside the docs (read before generating, do not invent):
+- `ofbiz-knowledge/workeffort.md` (required by `workeffort_domain.md`)
+- OFBiz entity/service definitions for tables referenced in any doc.
+- `skills/testing/ofbiz-agents/` (test harness to mirror).
+
+## 1. Ground rules
+
+1. **Mirror, don't redesign.** Folder layout, module names, class/function
+   signatures, LangGraph wiring, Redis/Qdrant persistence, `LoadBalancedAgentPool`,
+   `decide() / verify() / compress_memory()`, routing policy, and `.env.example`
+   keys must match `agents/purchaseorder/` exactly unless the domain doc
+   explicitly overrides.
+2. **Exact instructions win.** Every operational skill, subagent, `_SKILL_FOR`
+   mapping, port, approval rule, guard-rail ID and service list is copied
+   verbatim from its generation document. Do not "improve" wording or renumber.
+3. **Authoritative vs. TODO-REVIEW.**
+   - `accounting_domain.md` and `shipment_domain.md`: rules `R-ACCT-001..007` /
+     `R-SHP-001..005`, state machines, formulas and services are authoritative
+     and copied verbatim.
+   - Every other doc: guard-rails marked `TODO-REVIEW` must be carried into
+     `_shared/02-guard-rails.md` **with the literal `TODO-REVIEW` tag**, and the
+     agent must not treat them as signed off.
+4. **Table-catalogue-only domains** (`content`, `facility_inventory`,
+   `humanres`, `marketing`, `other`, `party`, `product`, `security`,
+   `workeffort`): before writing skill bodies, author
+   `skills/assets/<domain>-domain.md` from the catalogue + OFBiz service
+   definitions, and list every invented rule as `TODO-REVIEW`.
+5. **Verify service names.** For `workeffort` (and any doc that says so),
+   confirm each `create*/update*/set*` service against
+   `ofbiz-knowledge/<domain>.md` (or OFBiz entity model). If a name does not
+   exist, substitute `performFind` and record the substitution in the asset
+   file under a `## Service substitutions` section. Do not silently rename.
+6. **No cross-domain writes.** Each agent only writes its own MCP domain
+   (`/mcp/<domain>`). Cross-domain reads via `performFind` only (see
+   `other_domain.md`).
+7. **Guard-rails live in tools and `verify()`**, never in the LLM prompt alone.
+8. **Human confirmation** (`interrupt_on` in `agent.py`) and
+   `approval_required` booleans are exactly as listed per domain — do not add
+   or drop any.
+9. **Compliance notes** (`_shared/05-compliance.md`) are required: PII for
+   `humanres`, SoD + audit for `security`, consent for `marketing`,
+   redaction for any party PII.
+10. **Do not touch `agents/orders/` or `agents/purchaseorder/`.** They are
+    references. If a shared utility needs to move, propose it via the APPROVAL
+    GATE.
+
+## 2. APPROVAL GATE — stop and ask before:
+
+- Changing any port, folder name, or MCP mount path.
+- Renaming any `R-*-NNN` rule, state machine transition, service name, or
+  `_SKILL_FOR` entry.
+- Promoting any `TODO-REVIEW` rule to non-TODO.
+- Adding, merging, or dropping a subagent, clause, or skill file.
+- Moving code into a shared package outside `agents/<domain>/`.
+- Deviating from the `purchaseorder` blueprint for a reason not stated in the
+  domain doc.
+- Any file edit outside `agents/<domain>/`, `skills/testing/ofbiz-agents/`, and
+  the frontend domain switch.
+- Fixing the filename typo: the doc is `fecility_inventory_domain.md` but the
+  domain inside is `facility_inventory`. **I will tell you which to use**; do
+  not guess.
+
+When you hit an approval gate, output:
+
+    APPROVAL NEEDED: <one-line reason>
+    Proposed change: <what you would do>
+    Alternatives: <other viable options, if any>
+    Blocking: <files / tasks>
+
+and wait. Do not proceed past the gate.
+
+## 3. Execution plan (per domain, in port order)
+
+For each domain `D` in {accounting, shipment, facility_inventory, party,
+product, marketing, humanres, content, security, other, workeffort}:
+
+**Phase A — Read & reconcile**
+1. Read `D_domain.md` in full. Read `agents/purchaseorder/` and
+   `agents/orders/` trees. Read any `ofbiz-knowledge/` file the doc names.
+2. Build a short reconciliation note (do not write files yet) listing:
+   - every clause → subagent mapping,
+   - every skill file with its YAML frontmatter keys,
+   - every rule ID and its source (verbatim vs `TODO-REVIEW`),
+   - every `_SKILL_FOR` entry,
+   - every `approval_required` / `interrupt_on` trigger,
+   - every OFBiz service + MCP domain,
+   - env keys and `.env.example` additions,
+   - anything in the doc that is ambiguous or contradicts the P2P blueprint.
+   If anything contradicts or is unclear → APPROVAL GATE before Phase B.
+
+**Phase B — Scaffold runtime**
+3. Create `agents/<D>/` with: `server.py`, `agentworkflow.py`, `agent.py`,
+   `memorycompress.py`, `systemonedecition.py`, `agent_pool.py` (or reuse the
+   P2P pattern), `subagents/`, `tools/ofbiz_tools.py`, `.env.example`,
+   `Dockerfile_<D>`.
+4. `server.py`: FastAPI on `PORT` (see table), `/auth`, `/refresh`, `/chat`,
+   `/healthz`, `REDIS_URL`, `QDRANT_URL`, `MCP_BASE_URL` required at import.
+5. `agentworkflow.py`: LangGraph auth/chat state machine + `LoadBalancedAgentPool`
+   sized by `AGENT_POOL_SIZE`; Redis checkpointer key
+   `user:<user_id>:<D>`; Qdrant collection `ofbiz_<D>_memories`; digest
+   projected to `./memory/<thread_id>.md`.
+6. `agent.py`: orchestrator with `decide()` (Jev / System One),
+   `clarify`/`escalate` short-circuits, single subagent dispatch with packet
+   `{goal, entities, skill_file, approval_required}`, `verify()` running the
+   domain's structural checks, `interrupt_on` set exactly per doc.
+
+**Phase C — Subagents & tools**
+7. Create one subagent per route, each with a narrow tool group and narrow
+   skill-file scope. Wire `tools/ofbiz_tools.py` to
+   `ofbiz-mcp <base>/mcp/<domain>` with only the services listed for that
+   subagent (no cross-subagent leakage).
+8. Implement every guard-rail in tools **and** in `verify()`. Compute every
+   formula in tools, never in the LLM.
+
+**Phase D — Skills tree**
+9. Create `agents/<D>/skills/` exactly as drawn in the doc:
+   `SKILL.md`, `README.md`, `MANIFEST.yaml`, `assets/<D>-domain.md`,
+   `_shared/00-overview.md` … `05-compliance.md`, then the numbered
+   operation-group folders and clause files.
+10. Each clause file gets the YAML frontmatter keys listed in the doc
+    (`skill_id`, `clause`, `domain`, `operation_group`, `operation_type`,
+    `primary_tables`, `applies_rules`, `formulas`, `requires`, `provides`,
+    `signals`, `tags`) and a body of
+    Purpose / Preconditions / Procedure / Postconditions / Constraints / Evidence.
+11. `_shared/02-guard-rails.md` carries every rule verbatim with its source
+    tag. `TODO-REVIEW` is preserved literally.
+12. `_shared/05-compliance.md` carries the domain-specific compliance note
+    called out in the doc.
+
+**Phase E — Tests & deploy**
+13. Mirror `skills/testing/ofbiz-agents/` to add unit coverage of `decide()`,
+    `verify()`, and every `R-*-NNN` tool guard-rail. Use the domain's
+    tolerance env var where the doc names one (e.g. `ACCT_PAYMENT_TOLERANCE`,
+    `INV_STOCK_TOLERANCE`, `PROD_PRICE_TOLERANCE`, `SHP_PARTIAL_SHIP_TOLERANCE`,
+    `P2P_OVER_RECEIPT_TOLERANCE`).
+14. Add `Dockerfile_<D>` building from repo root and a short
+    `agents/<D>/README.md` with the exact build/run commands from the doc.
+15. Add the frontend domain switch (or second base URL) to target
+    `:PORT` for this domain. Do this **once**, in a single place, and list it
+    under APPROVAL GATE.
+
+**Phase F — Report**
+16. Write `agents/<D>/GENERATION_REPORT.md` containing:
+    - the Phase A reconciliation note,
+    - every `TODO-REVIEW` rule and where it is enforced,
+    - every `## Service substitutions` entry,
+    - every deviation (there should be none) with its approval reference,
+    - test command + result,
+    - the frontend switch location.
+
+Repeat for the next domain. Do not batch-write across domains without a
+per-domain report.
+
+## 4. Non-negotiable per-domain facts (verbatim from the docs)
+
+Use these exactly — they are the acceptance checks:
+
+| Domain | Port | Routes | Rule prefix | Approval / interrupt triggers |
+|--------|------|--------|-------------|-------------------------------|
+| accounting | 8091 | invoicing, payments, ledger, budgeting, assets, router | R-ACCT-001..007 | apply_payment, settle_payment, void_invoice, post_gl_transaction, close_period, archive_period |
+| shipment | 8092 | outbound, packing, delivery, router | R-SHP-001..005 | mark_shipped, confirm_delivery, cancel_shipment, close_shipment, archive_shipment |
+| facility_inventory | 8093 | facility, stock, stocktake, router | R-FAC-001..005 | create_inventory_transfer, create_physical_inventory, create_inventory_item_variance, archive_facility |
+| party | 8094 | party, contact, vendors, router | R-PARTY-001..005 | deactivate_party, archive_party, onboard_vendor |
+| product | 8095 | catalogue, pricing, sourcing, router | R-PROD-001..005 | create_product_price, create_product_promo, update_product_average_cost, discontinue_product, archive_product |
+| marketing | 8096 | campaigns, segments, opportunities, router | R-MKTG-001..005 | create_campaign, close_campaign, archive_campaign, bulk contact_list add |
+| humanres | 8097 | employment, performance, leave, router | R-HR-001..005 | create_pay_history, terminate_employment, close_payroll_period |
+| content | 8098 | authoring, web, survey, router | R-CNT-001..005 | publish_content, unpublish_content, archive_content, create_web_site |
+| security | 8099 | identity, access, router | R-SEC-001..005 | deactivate_login, assign_user_security_group, archive_audit_log |
+| other | 8100 | reference, documents, lookup, router | R-OTH-001..005 | create_service_config, create_entity_sync_config, archive_record |
+| workeffort | 8101 | work, time, progress, router | R-WE-001..005 | approve_timesheet, close_work_effort, archive_work_effort |
+
+Cross-cutting (all domains): `wants_human` / `policy_exception` → escalate;
+missing required ID → clarify; ambiguity ≥ 0.65 → clarify; domain confidence
+< 0.55 → `router`. `_SKILL_FOR` maps each route to the entry clause named in
+the doc — do not renumber.
+
+
+
+## 5. Testing Module
+ Create/update testing for each module under domain by create a skill.md and then according creating test suites usung pytest, DeepEval
+ Evaluate possible scenarios basedo on the domain knowledge files available in ofbiz-knowledge/domains/*.md
+
+## 6. Done when
+
+- `agents/<D>/` matches the doc's tree and the P2P blueprint structurally.
+- All `TODO-REVIEW` rules are still tagged `TODO-REVIEW` and each is enforced
+  in tools + `verify()`.
+- Services are either verified or substituted with a recorded substitution.
+- `skills/testing/ofbiz-agents/` covers `decide()`, `verify()` and every rule.
+- Tests pass.
+- `GENERATION_REPORT.md` exists and lists the frontend switch location.
+- You have asked me for approval at every gate and I approved.
+
+Start with **Phase A on `accounting_domain.md`** (it is authoritative, no
+`TODO-REVIEW`) and present the reconciliation note before writing any files.
+Then proceed domain-by-domain in the port order above, pausing at every
+APPROVAL GATE.
+

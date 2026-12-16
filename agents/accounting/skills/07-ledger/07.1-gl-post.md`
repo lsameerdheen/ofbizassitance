@@ -1,0 +1,33 @@
+---
+name: gl_post
+description: Post a double-entry transaction to the general ledger (GL).
+---
+
+# Post GL Transaction (Double-Entry)
+
+This skill manages the creation and posting of transactions into the General Ledger. All entries must follow the principle of double-entry bookkeeping.
+
+## Purpose
+To update account balances for internal movements, corrections, or other non-invoice related financial events.
+
+## Preconditions
+- A list of GL accounts to be updated is provided.
+- The total sum of debits must equal the total sum of credits.
+
+## Procedure
+1. Identify the source and destination accounts.
+2. Formulate a transaction where $\sum \text{Debits} = \sum \text{Credits}$.
+3. Submit the batch to the system for processing.
+4. Validate that each entry is posted against a valid account type (e.g., `BALANCE_SHEET` or `INCOME_STATEMENT`).
+
+## Postconditions
+- A transaction ID is generated.
+- The balance of the affected GL accounts is updated in the ledger.
+
+## Constraints
+- **R-ACCT-001**: $\sum \text{Debit} = \sum \text{Credit}$ must be enforced before submission.
+- **R-ACCT-004**: Accounts used for reconciliation must have valid types.
+
+## Evidence
+- Posting confirmation from the system.
+- List of affected account IDs and their new balances.

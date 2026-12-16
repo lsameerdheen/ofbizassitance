@@ -1,0 +1,32 @@
+---
+name: budget_review
+description: Review and analyze actual spending against budgeted amounts.
+---
+
+# Budget vs Actual Review
+
+This skill provides the ability to compare real-time spend data with the established budgets.
+
+## Purpose
+To identify over-spending or under-utilization of allocated funds during the fiscal period.
+
+## Preconditions
+- An active budget must exist for the relevant department/project.
+- Current spending records (actuals) must be available in the system.
+
+## Procedure
+1. Select a specific budget category and timeframe.
+2. Calculate the variance between actual expenditures and budgeted amounts.
+3. Identify items with high variance or low utilization.
+4. Generate a summary report for management review.
+
+## Postconditions
+- A comparison report is generated.
+- Variance analysis highlights are highlighted (if any).
+
+## Constraints
+- This action does not modify the budget values; it only reads and analyzes them.
+
+## Evidence
+- Comparison table of Actual vs Budget.
+- Calculation of `budget_variance` and `budget_utilization_pct`.

@@ -1,0 +1,33 @@
+---
+name: shipment_create
+description: Create a new shipment from an existing order, initiating the fulfillment process.
+---
+
+# Create Shipment (Outbound)
+
+This skill transitions an order into the physical fulfillment stage by creating a shipment record and associated items.
+
+## Purpose
+To convert an approved order into a pending-fulfillment status in the warehouse.
+
+## Preconditions
+- A valid `order_id` must be provided.
+- The order must be in a state that allows for shipment creation (e.g., `READY_FOR_SHIPPING`).
+
+## Procedure
+1. Retrieve details of the source order.
+2. Create a new `shipment` record.
+3. Populate `shipment_items` with data from the order's items.
+4. Initialize the status to `SHIPMENT_INPUT`.
+
+## Postconditions
+- A unique shipment ID is generated.
+- The order's status is updated to reflect that it is being processed for shipping.
+
+## Constraints
+- **R-SHP-001**: Ensure quantity matches reserved inventory.
+- Only items currently in stock or "available" can be added to the shipment.
+
+## Evidence
+- New `shipment_id` from the system.
+- List of successfully migrated line items.

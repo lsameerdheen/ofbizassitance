@@ -1,0 +1,21 @@
+spec: OFBiz-SECURITY-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  identity:
+    path: 05-identity/
+    files: [05.1-user-login-create.md, 05.2-security-group.md]
+    clause: 5
+  access:
+    path: 06-access/
+    files: [06.1-user-security-group.md, 06.2-login-history-audit.md]
+    clause: 6
+  closure:
+    path: 07-closure/
+    files: [07.1-login-deactivate.md, 07.2-audit-archive.md]
+    clause: 7

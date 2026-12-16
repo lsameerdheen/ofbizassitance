@@ -1,0 +1,32 @@
+---
+name: fin_account_reconcile
+description: Reconcile a financial account's balance by matching it against external sources.
+---
+
+# Reconcile Financial Account
+
+This skill is used to perform periodic reconciliation of a specific GL account (e.g., comparing bank statements or internal records).
+
+## Purpose
+To ensure the accuracy of ledger balances and identify any discrepancies between system records and reality.
+
+## Preconditions
+- A target `gl_account` must be identified.
+- The current period must be open for posting.
+
+## Procedure
+1. Fetch the current balance of the account from the internal ledger.
+2. (Optional) Compare against an externally provided value or report.
+3. Generate a reconciliation entry to adjust any discrepancies.
+4. Mark the account as "Reconciled" for the period.
+
+## Postconditions
+- A reconciliation record is created in the system.
+- The variance is logged if one exists.
+
+## Constraints
+- Reconciliation must be performed before the month-end close process.
+
+## Evidence
+- Confirmation of reconciled status from the system.
+- Reconciliation report summary.

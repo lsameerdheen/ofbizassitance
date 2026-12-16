@@ -1,0 +1,31 @@
+spec: OFBiz-P2P-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  requisition:
+    path: 05-requisition/
+    files: [05.1-requisition-create.md, 05.2-requisition-approve.md]
+    clause: 5
+  purchase-order:
+    path: 06-purchase-order/
+    files: [06.1-requisition-to-po.md, 06.2-po-create.md,
+            06.3-po-amend.md, 06.4-po-cancel.md]
+    clause: 6
+  receiving:
+    path: 07-receiving/
+    files: [07.1-goods-receipt.md, 07.2-vendor-return.md]
+    clause: 7
+  payables:
+    path: 08-payables/
+    files: [08.1-vendor-invoice.md, 08.2-three-way-match.md,
+            08.3-debit-memo.md]
+    clause: 8
+  closure:
+    path: 09-closure/
+    files: [09.1-po-close.md, 09.2-po-archive.md]
+    clause: 9

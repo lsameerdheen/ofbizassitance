@@ -1,0 +1,25 @@
+spec: OFBiz-PRODUCT-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  catalogue:
+    path: 05-catalogue/
+    files: [05.1-product-create.md, 05.2-product-category.md]
+    clause: 5
+  pricing:
+    path: 06-pricing/
+    files: [06.1-product-price.md, 06.2-product-promo.md]
+    clause: 6
+  sourcing:
+    path: 07-sourcing/
+    files: [07.1-supplier-product.md, 07.2-product-average-cost.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-product-discontinue.md, 08.2-product-archive.md]
+    clause: 8

@@ -1,0 +1,31 @@
+---
+name: period_close
+description: Close the current accounting period to prevent further modifications to records within that period.
+---
+
+# Period Closing
+
+This skill is used to "lock" the books for a specific time period (e.g., month or quarter).
+
+## Purpose
+To finalize the financial results of a period and prepare for the next one.
+
+## Preconditions
+- All reconciliations for the current period must be completed.
+- All outstanding invoices and payments from previous months have been processed.
+
+## Procedure
+1. Identify the target period (e.g., "FY2027 Q3").
+2. Verify that all accounts are balanced.
+3. Trigger the close action in the system to lock the records.
+
+## Postconditions
+- The period is marked as 'CLOSED' in the system.
+- Any attempt to post a transaction to this period will be rejected by the system.
+
+## Constraints
+- Only senior administrators can initiate the closure.
+- Close operations are mandatory before any year-end audit procedures begin.
+
+## Evidence
+- System confirmation of "Period Closed" status for the specific dates.

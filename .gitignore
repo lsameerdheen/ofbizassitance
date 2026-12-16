@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Env/secrets
+.env
+.env.*
+_tmp_token.txt
+
+# Runtime/local
+memory/
+.deepeval/
+*.log
+agents/*/server_out*.log
+agents/*/server_err*.log
+
+# Node
+node_modules/
+ofbiz-agent-frontend/dist/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# secrets
+ofbiz-mcp/src/security/private.pem
+ofbiz-mcp/src/security/public.pem
+*.pem
+agents/accounting/agent.py.tmp
+

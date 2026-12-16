@@ -1,0 +1,33 @@
+---
+name: inbound_receipt
+description: Process incoming inventory items into the warehouse system.
+---
+
+# Inbound Receipt (Shipment Receipt)
+
+This skill handles the intake of new products or supplies from suppliers, recording them as "in-house" inventory.
+
+## Purpose
+To transition items from transport vehicles into available stock.
+
+## Preconditions
+- A valid `shipment_receipt` record exists or a physical delivery is currently being received.
+- The supplier/carrier details are identified.
+
+## Procedure
+1. Identify the incoming shipment (Inbound).
+2. Record the quantity of each item actually received.
+3. Match the items against the expected quantities from the Purchase Order.
+4. Update the inventory levels for those items in their respective bins/locations.
+
+## Postconditions
+- Items are moved to "available" status.
+- A receipt report is generated.
+
+## Constraints
+- **R-SHP-005**: Inbound `shipment_receipt` must reconcile against `order_item.quantity` at header level.
+- Non-conforming items (damaged or incorrect) should be flagged and excluded from the standard intake count.
+
+## Evidence
+- Receipt record summary.
+- Updated stock levels for received goods.

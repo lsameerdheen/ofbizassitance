@@ -1,0 +1,33 @@
+---
+name: budget_create
+description: Create or revise a new budget for the upcoming fiscal period.
+---
+
+# Budget Creation and Revision
+
+This skill allows managers to establish and modify budget limits for various departments and projects.
+
+## Purpose
+To define spending constraints and goals for different business units.
+
+## Preconditions
+- A valid department or project center must exist.
+- The budget is for an upcoming or current fiscal period.
+
+## Procedure
+1. Specify the duration of the budget (e.g., Fiscal Year 2027).
+2. Allocate funds across various categories (GL accounts).
+3. Set approval thresholds for automatic overrides.
+4. Create a new budget or update an existing one (Revision).
+
+## Postconditions
+- A new budget is established in the system.
+- An updated record is flagged if it was a revision.
+
+## Constraints
+- Only authorized department heads can approve final budget figures.
+- Budget revisions must be accompanied by a justification note for discrepancies exceeding 10%.
+
+## Evidence
+- New or Updated Budget ID from the system.
+- List of assigned GL accounts and their amounts.

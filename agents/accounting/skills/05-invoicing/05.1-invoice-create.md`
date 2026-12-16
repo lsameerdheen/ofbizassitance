@@ -1,0 +1,35 @@
+---
+name: invoice_creation
+description: Create new invoices for products or services provided to customers or received from vendors.
+---
+
+# Create Invoice (AP/AR)
+
+This skill handles the creation of both Sales Invoices (Accounts Receivable - AR) and Purchase Invoices (Accounts Payable - AP).
+
+## Purpose
+To record a bill from a vendor or a request for payment from a customer.
+
+## Preconditions
+- A valid `party` (customer or vendor) must exist.
+- For purchase invoices, the product/service items must be available in the catalog.
+
+## Procedure
+1. Identify the party type (AP/AR).
+2. Select the appropriate invoice type:
+   - `PURCHASE_INVOICE` for vendor bills.
+   - `SALES_INVOICE` for customer invoices.
+3. Populate line items including quantities, unit prices, and applicable tax rates.
+4. Calculate totals using standard formulas (see `03-formulas.md`).
+
+## Postconditions
+- A new invoice record is created with status `INVOICE_CREATED`.
+- The system generates a unique Invoice ID.
+
+## Constraints
+- All line items must have a valid product/service reference.
+- Mandatory fields: `invoice_date`, `purchase_order` (if applicable), and `vendor_id`/`customer_id`.
+
+## Evidence
+- Validated invoice number from the system.
+- Calculation of totals matching `03-formulas.md`.

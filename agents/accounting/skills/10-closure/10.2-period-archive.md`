@@ -1,0 +1,31 @@
+---
+name: archive_period
+description: Archive a closed accounting period's data to long-term storage and remove it from active view.
+---
+
+# Archive Accounting Period
+
+This skill archives historical financial data for older periods that have already been finalized and closed.
+
+## Purpose
+To clear the active operational environment of stale records while preserving them for audit purposes in archival logs.
+
+## Preconditions
+- The target period must be marked as `CLOSED`.
+- All primary reconciliation reports must have been filed.
+
+## Procedure
+1. Select the archive target (e.g., "FY2026").
+2. Trigger the archiving process to move records into read-only archival storage.
+3. Verify that the active record count for that period is removed from the main dashboard.
+
+## Postconditions
+- The data is moved to cold storage.
+- The system reflects that the archive was successful and is ready for subsequent periods.
+
+## Constraints
+- Archive actions cannot be undone once completed; a manual re-import would be required if an error occurred.
+
+## Evidence
+- Success message from the archiving utility.
+- Confirmation of data move to archival storage.

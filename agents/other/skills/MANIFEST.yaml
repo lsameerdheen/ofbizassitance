@@ -1,0 +1,25 @@
+spec: OFBiz-OTHER-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  reference:
+    path: 05-reference/
+    files: [05.1-reference-lookup.md, 05.2-time-period.md]
+    clause: 5
+  documents:
+    path: 06-documents/
+    files: [06.1-note-document.md, 06.2-service-config.md]
+    clause: 6
+  lookup:
+    path: 07-lookup/
+    files: [07.1-perform-find.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-archive.md]
+    clause: 8

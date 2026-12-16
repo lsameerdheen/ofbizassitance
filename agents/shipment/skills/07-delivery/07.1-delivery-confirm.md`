@@ -1,0 +1,32 @@
+---
+name: delivery_confirm
+description: Record the final confirmation of a package's delivery to its destination.
+---
+
+# Delivery Confirmation
+
+This skill updates the shipment status once it is confirmed that the goods have reached the customer or were successfully delivered to the collection point.
+
+## Purpose
+To finalize the outbound logistics workflow and trigger the fulfillment completion process.
+
+## Preconditions
+- A valid `shipment_id` must be provided.
+- The package must be in a state where it can be marked as delivered (e.g., `SHIPMENT_SHIPPED`).
+
+## Procedure
+1. Retrieve delivery confirmation from the carrier or proof of delivery (POD) scan.
+2. Update the shipment status to `SHIPMENT_DELIVERED`.
+3. Record any issues found during delivery (e.g., damaged goods, missing items).
+
+## Postconditions
+- Shipment marked as successfully delivered in the system.
+- Final tracking information archived.
+
+## Constraints
+- **R-SHP-001**: Any damage or discrepancy must be noted and flagged for a resolution process.
+- Only authorized personnel (or automated systems from carriers) can trigger the final delivery confirmation.
+
+## Evidence
+- Delivery timestamp and status code.
+- Proof of Delivery (POD) reference number.

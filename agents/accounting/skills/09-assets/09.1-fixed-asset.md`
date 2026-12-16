@@ -1,0 +1,32 @@
+---
+name: fixed_asset
+description: Register and manage physical assets, including their depreciation tracking.
+---
+
+# Fixed Asset Management
+
+This skill manages the lifecycle of tangible assets used in operations.
+
+## Purpose
+To maintain an accurate register of company property and calculate its depreciating value over time.
+
+## Preconditions
+- A valid asset category must be defined.
+- Acquisition details (purchase date, cost) must be available.
+
+## Procedure
+1. Register a new fixed asset including location and manager.
+2. Assign depreciation parameters: `expected_end_of_life`, `fixed_asset_dep_method`.
+3. Perform periodic maintenance or updates to the record.
+4. Trigger annual depreciation runs (system-led).
+
+## Postconditions
+- A new asset entry is added to the registry.
+- Depreciation schedule is generated automatically.
+
+## Constraints
+- **R-ACCT-005**: All fixed assets must have a valid depreciation method and end date to be eligible for depreciation calculation.
+
+## Evidence
+- New Fixed Asset ID from the system.
+- Validated depreciation profile.

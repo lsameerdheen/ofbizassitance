@@ -1,0 +1,25 @@
+spec: OFBiz-HUMANRES-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  employment:
+    path: 05-employment/
+    files: [05.1-employment-create.md, 05.2-pay-grade-history.md]
+    clause: 5
+  performance:
+    path: 06-performance/
+    files: [06.1-perf-review.md, 06.2-person-training.md]
+    clause: 6
+  leave:
+    path: 07-leave/
+    files: [07.1-leave-request.md, 07.2-termination.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-payroll-close.md, 08.2-hr-archive.md]
+    clause: 8

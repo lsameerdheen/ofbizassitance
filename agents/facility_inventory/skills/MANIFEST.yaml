@@ -1,0 +1,25 @@
+spec: OFBiz-FAC-CS-1.0
+shared:
+  - _shared/00-overview.md
+  - _shared/01-terms.md
+  - _shared/02-guard-rails.md
+  - _shared/03-formulas.md
+  - _shared/04-table-map.md
+  - _shared/05-compliance.md
+groups:
+  facility:
+    path: 05-facility/
+    files: [05.1-facility-create.md, 05.2-facility-contact.md]
+    clause: 5
+  stock:
+    path: 06-stock/
+    files: [06.1-inventory-item-create.md, 06.2-inventory-transfer.md]
+    clause: 6
+  stocktake:
+    path: 07-stocktake/
+    files: [07.1-physical-inventory.md, 07.2-inventory-status.md]
+    clause: 7
+  closure:
+    path: 08-closure/
+    files: [08.1-facility-audit-close.md, 08.2-facility-archive.md]
+    clause: 8

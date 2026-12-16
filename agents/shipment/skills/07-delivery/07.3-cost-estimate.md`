@@ -1,0 +1,34 @@
+---
+name: cost_estimate
+description: Estimate the costs associated with shipping a package or batch of items.
+---
+
+# Shipping Cost Estimation
+
+This skill calculates the estimated cost for transporting packages based on weight, volume, distance, and carrier pricing.
+
+## Purpose
+Provide accurate quote estimations to customers and internal stakeholders during the planning phase.
+
+## Preconditions
+- Package details (weight, dimensions) are provided.
+- Destination zip code or region is known.
+- A target carrier or service level is selected.
+
+## Procedure
+1. Fetch the package dimensions/weights.
+2. Identify the distance from source to destination.
+3. Apply current carrier rates and fuel surcharges.
+4. Factor in any additional fees (e.g., hazardous material, residential delivery).
+
+## Postconditions
+- A cost breakdown is generated.
+- The estimate is saved for use during the shipment creation phase.
+
+## Constraints
+- Estimates are subject to change based on real-time carrier adjustments.
+- Results are provided as a 'quote' unless finalized with a chosen shipping method.
+
+## Evidence
+- Calculated total cost.
+- Breakdown of components (base, fuel, etc.).
