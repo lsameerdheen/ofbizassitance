@@ -10,4 +10,6 @@ pg_store = AsyncPostgresStore.from_conn_string(
         "fields": ["text"],
     },
 )
-await pg_store.setup()   # migrations, once
+async def setup() -> None:
+    """Run store migrations once before first use."""
+    await pg_store.setup()

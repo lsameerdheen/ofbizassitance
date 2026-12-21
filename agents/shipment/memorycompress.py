@@ -1,6 +1,6 @@
 # memory_compress.py
 """
-Three-tier memory persistence for the OFBiz Procure-to-Pay (P2P) agent.
+Three-tier memory persistence for the OFBiz Shipment agent.
 
 Tier 1 — Redis  : hot working memory, TTL-scoped, cold-start fast path.
 Tier 2 — Postgres: system of record for audit + analysis (JSONB).
@@ -55,8 +55,8 @@ DIGEST_PROMPT = (
     "You compress agent memory. Output ONE JSON object with only these keys, "
     "omitting any that are empty:\n"
     "  last_route, last_status, last_user_intent, last_assistant_action,\n"
-    "  open_requisition_ids, open_po_ids, open_receipt_ids,\n"
-    "  open_invoice_ids, open_rtv_ids,\n"
+    "  open_shipment_ids, open_picklist_ids, open_receipt_ids,\n"
+    "  open_delivery_ids, open_package_ids,\n"
     "  pending_approvals, open_questions, turn_count.\n"
     "Rules:\n"
     "  • Keep every string ≤ 80 characters.\n"
@@ -83,11 +83,11 @@ class MemoryDigest:
     last_status: str = ""
     last_user_intent: str = ""
     last_assistant_action: str = ""
-    open_requisition_ids: list[TrackedId] = field(default_factory=list)
-    open_po_ids:          list[TrackedId] = field(default_factory=list)
+    open_shipment_ids: list[TrackedId] = field(default_factory=list)
+    open_picklist_ids:          list[TrackedId] = field(default_factory=list)
     open_receipt_ids:     list[TrackedId] = field(default_factory=list)
-    open_invoice_ids:     list[TrackedId] = field(default_factory=list)
-    open_rtv_ids:         list[TrackedId] = field(default_factory=list)
+    open_delivery_ids:     list[TrackedId] = field(default_factory=list)
+    open_package_ids:         list[TrackedId] = field(default_factory=list)
     pending_approvals: list[dict] = field(default_factory=list)   # {"tag": str, "turn": int}
     open_questions:    list[dict] = field(default_factory=list)   # {"q": str, "turn": int}
     turn_count: int = 0
@@ -108,8 +108,8 @@ class MemoryDigest:
             raw = json.loads(s)
         except json.JSONDecodeError:
             return cls()
-        for f in ("open_requisition_ids", "open_po_ids", "open_receipt_ids",
-                  "open_invoice_ids", "open_rtv_ids"):
+        for f in ("open_shipment_ids", "open_picklist_ids", "open_receipt_ids",
+                  "open_delivery_ids", "open_package_ids"):
             raw[f] = [
                 TrackedId(**x) if isinstance(x, dict)
                 else TrackedId(str(x), 0, 0)
@@ -132,8 +132,8 @@ def _count_tokens(text: str) -> int:
 
 def prune(digest: MemoryDigest, current_turn: int) -> MemoryDigest:
     cutoff = current_turn - MAX_TURNS_KEPT
-    for f in ("open_requisition_ids", "open_po_ids", "open_receipt_ids",
-              "open_invoice_ids", "open_rtv_ids"):
+    for f in ("open_shipment_ids", "open_picklist_ids", "open_receipt_ids",
+              "open_delivery_ids", "open_package_ids"):
         items = [x for x in getattr(digest, f) if x.touched > cutoff]
         items.sort(key=lambda x: x.touched, reverse=True)
         setattr(digest, f, items[:MAX_IDS_PER_KIND])
@@ -154,11 +154,11 @@ def _enforce_budget(digest: MemoryDigest) -> MemoryDigest:
     while _count_tokens(digest.to_json()) > MAX_DIGEST_TOKENS:
         if digest.open_questions:      digest.open_questions.pop()
         elif digest.pending_approvals: digest.pending_approvals.pop()
-        elif digest.open_rtv_ids:         digest.open_rtv_ids.pop()
-        elif digest.open_invoice_ids:     digest.open_invoice_ids.pop()
+        elif digest.open_package_ids:         digest.open_package_ids.pop()
+        elif digest.open_delivery_ids:     digest.open_delivery_ids.pop()
         elif digest.open_receipt_ids:     digest.open_receipt_ids.pop()
-        elif digest.open_po_ids:          digest.open_po_ids.pop()
-        elif digest.open_requisition_ids: digest.open_requisition_ids.pop()
+        elif digest.open_picklist_ids:          digest.open_picklist_ids.pop()
+        elif digest.open_shipment_ids: digest.open_shipment_ids.pop()
         elif len(digest.last_user_intent) > 40:
             digest.last_user_intent = digest.last_user_intent[:40]
         elif len(digest.last_assistant_action) > 40:
@@ -170,11 +170,11 @@ def _enforce_budget(digest: MemoryDigest) -> MemoryDigest:
 
 def _regex_ids(text: str) -> dict[str, list[str]]:
     pats = {
-        "open_requisition_ids": r"\b(?:REQ|PR)-?\d{3,}\b",
-        "open_po_ids":          r"\b(?:PO)-?\d{3,}\b",
-        "open_receipt_ids":     r"\b(?:GRN|GR|RCPT)-?\d{3,}\b",
-        "open_invoice_ids":     r"\b(?:INV|BILL)-?\d{3,}\b",
-        "open_rtv_ids":         r"\b(?:RTV|VR)-?\d{3,}\b",
+        "open_shipment_ids": r"\b(?:SHP|SHIP)-\d+\b",
+        "open_picklist_ids": r"\b(?:PKL|PICK)-\d+\b",
+        "open_package_ids":  r"\b(?:PKG|PACK)-\d+\b",
+        "open_delivery_ids": r"\b(?:DLV|DEL)-\d+\b",
+        "open_receipt_ids":  r"\b(?:RCPT|RECEIPT)-\d+\b",
     }
     return {k: list(dict.fromkeys(re.findall(p, text, flags=re.I)))
             for k, p in pats.items()}
@@ -409,19 +409,19 @@ def _render_memory_md(digest: MemoryDigest, thread_id: str) -> str:
         "## Open entities (newest first)",
     ]
     for label, ids in (
-        ("requisitions", digest.open_requisition_ids),
-        ("purchase orders", digest.open_po_ids),
+        ("requisitions", digest.open_shipment_ids),
+        ("purchase orders", digest.open_picklist_ids),
         ("goods receipts", digest.open_receipt_ids),
-        ("vendor invoices", digest.open_invoice_ids),
-        ("vendor returns", digest.open_rtv_ids),
+        ("vendor invoices", digest.open_delivery_ids),
+        ("vendor returns", digest.open_package_ids),
     ):
         if ids:
             body_lines.append(
                 f"- {label}: " + ", ".join(f"{x.id}@t{x.touched}" for x in ids)
             )
-    if not any((digest.open_requisition_ids, digest.open_po_ids,
-                digest.open_receipt_ids, digest.open_invoice_ids,
-                digest.open_rtv_ids)):
+    if not any((digest.open_shipment_ids, digest.open_picklist_ids,
+                digest.open_receipt_ids, digest.open_delivery_ids,
+                digest.open_package_ids)):
         body_lines.append("- none")
     if digest.pending_approvals:
         body_lines += ["", "## Pending approvals"]
@@ -468,11 +468,11 @@ def _digest_from_md(md: str) -> Optional[MemoryDigest]:
     d.last_assistant_action = _grab("assistant action")
 
     for label, field in (
-        ("requisitions", "open_requisition_ids"),
-        ("purchase orders", "open_po_ids"),
+        ("requisitions", "open_shipment_ids"),
+        ("purchase orders", "open_picklist_ids"),
         ("goods receipts", "open_receipt_ids"),
-        ("vendor invoices", "open_invoice_ids"),
-        ("vendor returns", "open_rtv_ids"),
+        ("vendor invoices", "open_delivery_ids"),
+        ("vendor returns", "open_package_ids"),
     ):
         val = _grab(label)
         if val and val != "none":
@@ -578,8 +578,8 @@ async def compress_memory(
         turn_count=turn,
         version=prev.version + 1,
     )
-    for f in ("open_requisition_ids", "open_po_ids", "open_receipt_ids",
-              "open_invoice_ids", "open_rtv_ids"):
+    for f in ("open_shipment_ids", "open_picklist_ids", "open_receipt_ids",
+              "open_delivery_ids", "open_package_ids"):
         setattr(seed, f, list(getattr(prev, f)))
 
     # merge regex-found IDs, tracking turn + touched
@@ -635,8 +635,8 @@ async def compress_memory(
         )
         candidate = MemoryDigest.from_json(polished.content)
         # merge regex-found IDs back (LLM may have dropped them)
-        for f in ("open_requisition_ids", "open_po_ids", "open_receipt_ids",
-                  "open_invoice_ids", "open_rtv_ids"):
+        for f in ("open_shipment_ids", "open_picklist_ids", "open_receipt_ids",
+                  "open_delivery_ids", "open_package_ids"):
             seen = {x.id for x in getattr(candidate, f)}
             for x in getattr(seed, f):
                 if x.id not in seen:
@@ -673,3 +673,5 @@ async def compress_memory(
     _write_memory_md(md, memory_path_for(thread_id))
 
     return digest_json, md
+
+

@@ -233,7 +233,7 @@ def _exceeds_tolerance(previous: Any, new: Any) -> bool:
         return False
     if prev == 0:
         return abs(current) > 0
-    return abs(current - prev) / abs(prev) > PROD_PRICE_TOLERANCE
+    return abs(current - prev) / abs(prev) >= PROD_PRICE_TOLERANCE
 
 
 # --------------------------------------------------------------------------- #

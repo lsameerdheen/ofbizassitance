@@ -1,3 +1,9 @@
+---
+skill_id: SHP-SHARED-COMPLIANCE
+name: Shipment compliance notes
+description: Shipment compliance notes
+---
+
 ## Shipment Compliance
 
 - **PII Handling**: Shipper and recipient personal data must be redacted in logs.

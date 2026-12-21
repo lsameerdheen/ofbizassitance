@@ -198,9 +198,9 @@ async def create_inventory_item(
     description: str,
     uom: str,
     quantity_on_hand: float,
-    status: str = "ACTIVE",
     location_id: str,
     facility_id: str,
+    status: str = "ACTIVE",
 ) -> dict:
     """Create a new inventory item."""
     payload = {

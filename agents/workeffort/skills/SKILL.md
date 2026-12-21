@@ -144,6 +144,7 @@ the relevant clause and in `assets/workeffort-domain.md`.
 | `work_effort.from_date` / `thru_date` | `estimated_*` / `actual_*` date pairs and the assoc / assignment windows | WE-5: those columns do not exist on `work_effort` |
 | `createWorkEffort` with no id | explicit `workEffortId` is required | WE-6 |
 | `work_effort_party_assignment` delete | `expireWorkEffortPartyAssignment` closes the row | the assignment is never deleted |
+| `createWorkEffortAttribute` service | `createWorkEffortAttribute` to set `WE_ARCHIVED=Y` marker for archival | WE-7: archival marker service |
 
 ---
 

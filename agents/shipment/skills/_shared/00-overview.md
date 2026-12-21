@@ -1,4 +1,5 @@
 ---
+skill_id: SHP-SHARED-OVERVIEW
 name: shipment_overview
 description: Overview of the shipment system and its core components.
 ---

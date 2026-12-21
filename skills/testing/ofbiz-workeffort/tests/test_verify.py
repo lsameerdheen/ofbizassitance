@@ -104,6 +104,7 @@ class TestRWe001Window:
                 "work_effort_id": "WE1001",
                 "from_date": "2026-03-01",
                 "thru_date": "2026-03-10",
+                "approval_required": True,
             }
         )
         assert ok, violations

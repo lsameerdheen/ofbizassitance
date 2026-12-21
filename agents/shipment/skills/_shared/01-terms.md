@@ -1,4 +1,5 @@
 ---
+skill_id: SHP-SHARED-TERMS
 name: shipment_terms
 description: Key terms and definitions for the shipment domain.
 ---

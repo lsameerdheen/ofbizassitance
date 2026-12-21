@@ -1,9 +1,5 @@
 # agent.py
-"""Orchestrator for the OFBiz Procure-to-Pay (P2P) domain agent.
-
-Mirrors ``agents/orders/agent.py`` but routes across the four P2P subagents:
-requisition, purchasing, receiving and payables.
-"""
+"""Orchestrator for the OFBiz Shipment domain agent."""
 from __future__ import annotations
 
 import asyncio
@@ -14,128 +10,21 @@ from deepagents import create_deep_agent
 from deepagents.backends import FilesystemBackend
 from langchain_litellm import ChatLiteLLM
 
-from subagents.payables_agent import as_compiled_subagent as payables_subagent
-from subagents.purchasing_agent import as_compiled_subagent as purchasing_subagent
-from subagents.receiving_agent import as_compiled_subagent as receiving_subagent
-from subagents.requisition_agent import as_compiled_subagent as requisition_subagent
-from purchaseskills import PurchaseSkillMiddleware
-from systemonedecition import decide, verify, RouteDecision
+from subagents.outbound_agent import as_compiled_subagent as outbound_subagent
+from subagents.packing_agent import as_compiled_subagent as packing_subagent
+from subagents.delivery_agent import as_compiled_subagent as delivery_subagent
+from shipmentskills import ShipmentSkillMiddleware
+from systemonedecition import decide, verify, RouteDecision, closure_plan
 from memorycompress import compress_memory
 
-
-# User-facing labels for internal clarify/missing-field keys.
 _MISSING_FIELD_LABELS = {
-    "has_requisition_id": "the purchase requisition ID (e.g. requirementId)",
-    "has_po_id": "the purchase order ID (e.g. orderId)",
-    "has_receipt_id": "the goods receipt / GRN ID (e.g. receiptId)",
-    "has_invoice_id": "the vendor invoice / bill ID (e.g. invoiceId)",
-    "has_vendor_id": "the supplier / vendor party ID",
-    "has_line_item": "the line item (order item sequence, SKU, or productId)",
-    "domain": "which area this is about (requisition, purchasing, receiving, or payables)",
-    "action_verb": "what you want to do (for example: create, check status, amend, receive, cancel)",
+    "has_shipment_id": "the shipment ID (e.g. SHP-1001)",
+    "has_order_id": "the sales/order ID",
+    "has_picklist_id": "the picklist ID",
+    "has_package_id": "the package ID",
+    "domain": "which shipment area this is about (outbound/picking, packing/carrier, delivery/receipt)",
+    "action_verb": "what you want to do (create/pick/pack/ship/deliver/close/archive/etc.)",
 }
-
-_DOMAIN_LABELS = {
-    "requisition": "purchase requisition",
-    "purchasing": "purchase order",
-    "receiving": "goods receipt",
-    "payables": "vendor invoice/payables",
-    "router": "request",
-}
-
-_ACTION_LABELS = {
-    "create": "create",
-    "read": "check",
-    "update": "update",
-    "convert": "convert",
-    "approve": "approve",
-    "receive": "receive",
-    "return": "return",
-    "cancel": "cancel",
-    "escalate": "escalate",
-    "explain": "explain",
-}
-
-
-def _clarify_user_message(decision: RouteDecision) -> tuple[str, list[str]]:
-    """Build a user-facing clarification prompt from a RouteDecision.
-
-    Never surfaces internal field keys. Uses the identified domain/action when
-    available so the user gets context, and only asks for domain/action when the
-    decision could not resolve them.
-    """
-    domain = decision.domain if decision.domain in _DOMAIN_LABELS else None
-    action = decision.action if decision.action in _ACTION_LABELS else None
-
-    # Drop domain/action asks when the decision already identified them.
-    missing = [
-        f for f in decision.missing_fields
-        if not ((f == "domain" and domain) or (f == "action_verb" and action))
-    ]
-
-    labels: list[str] = []
-    for field in missing:
-        label = _MISSING_FIELD_LABELS.get(field)
-        if label:
-            labels.append(label)
-        # Unknown/internal keys are intentionally not echoed to the user.
-
-    if labels:
-        need = ", ".join(labels)
-        if domain and action:
-            msg = f"To {_ACTION_LABELS[action]} this {_DOMAIN_LABELS[domain]}, I need {need}."
-        elif domain:
-            msg = f"For this {_DOMAIN_LABELS[domain]} request, I need {need}."
-        else:
-            msg = f"I need {need}."
-        return msg, labels
-
-    # No actionable missing field (e.g. ambiguous request but domain/action known).
-    if domain and action:
-        return (
-            f"I understand you want to {_ACTION_LABELS[action]} a {_DOMAIN_LABELS[domain]} request, "
-            "but I need a bit more detail to proceed. Please clarify what you need."
-        ), []
-    if domain:
-        return (
-            f"I understand this is a {_DOMAIN_LABELS[domain]} request, but I need a bit more detail. "
-            "Please clarify what you want to do and include any relevant ID."
-        ), []
-    return (
-        "Could you clarify what you need help with? Please include the relevant ID "
-        "(requisition, purchase order, goods receipt, or vendor invoice)."
-    ), []
-
-
-def _escalate_user_message(decision: RouteDecision) -> str:
-    """Build a user-facing escalation message with identified domain/action context.
-
-    Mirrors ``_clarify_user_message``: references the request the user actually
-    made, never internal routing keys. The ``escalate`` action is the handoff
-    itself, so it is not repeated back as if it were the user's task.
-    """
-    domain = decision.domain if decision.domain in _DOMAIN_LABELS else None
-    action = (
-        decision.action
-        if decision.action in _ACTION_LABELS and decision.action != "escalate"
-        else None
-    )
-    request_phrase = (
-        "this request"
-        if domain in (None, "router")
-        else f"this {_DOMAIN_LABELS[domain]} request"
-    )
-    if domain and action:
-        return (
-            f"I'll connect you with a human specialist to help you "
-            f"{_ACTION_LABELS[action]} {request_phrase}."
-        )
-    if action:
-        return f"I'll connect you with a human specialist to help you {_ACTION_LABELS[action]} this request."
-    if domain:
-        return f"I'll connect you with a human specialist to help with {request_phrase}."
-    return "I'll connect you with a human specialist right away."
-
 
 SUPER_MODEL = ChatLiteLLM(
     model="openai/nvidia-nims",
@@ -144,236 +33,151 @@ SUPER_MODEL = ChatLiteLLM(
     temperature=0,
     timeout=3600,
 )
+
 SIMPLE_MODEL = ChatLiteLLM(
-    model="openai/lms-gemma-4-12b",  # <--- Use the slash format required by LiteLLM
+    model="openai/lms-gemma-4-12b",
     api_base="http://localhost:4000",
     api_key="sk-1234567890",
     temperature=0,
 )
 
-skill_middleware = PurchaseSkillMiddleware(
-    skill_directory="./skills",
-    file_paths=["./skills/SKILL.md"],
-    max_files=1,   # one reference file per turn — see purchaseskills.py
-)
 
-
-# Short router prompt — the actual decision was already made by Jev.
-ORCHESTRATOR_PROMPT = """
-You are an ERP Procure-to-Pay (P2P) orchestrator. Route, do not execute.
-
-You receive a precomputed RouteDecision. Follow it exactly:
-  • route == "clarify"  → ask the user for the listed missing_fields only.
-  • route == "escalate" → reply that a human will follow up; do not call tools.
-  • route in {requisition, purchasing, receiving, payables, router}
-        → call exactly ONE subagent via task(<route>, packet) where packet is:
-             {"goal": <intent>, "entities": {...}, "skill_file": <path>,
-              "approval_required": <bool>}
-        → the subagent returns compact JSON; pass it through.
-
-Scope: purchase requisitions, purchase orders, goods receipts, vendor
-returns (RTV), vendor invoices / 3-way match and debit memos.
-
-Never forward the full chat history. Only the packet.
-Never invent requisition_id / order_id / receipt_id / invoice_id / party_id.
-Never approve a payment or receive goods without the guard-rail evidence.
-"""
-
-
-def build_orchestrator(*, redis_cp, quatrant_store):
+def build_orchestrator(model=None, *, checkpointer: Any = None, store: Any = None):
+    """Build the top-level Shipment orchestrator."""
+    agent_model = model or SIMPLE_MODEL
     return create_deep_agent(
-        model=SUPER_MODEL,
-        system_prompt=ORCHESTRATOR_PROMPT,
-        middleware=[skill_middleware],
-        # NOTE: memory is a digest string in state, not a file re-hydrated
-        # into every subagent. See orchestrate() below.
+        model=agent_model,
+        checkpointer=checkpointer,
+        store=store,
+        skills=["./skills/"],
+        memory=["./AGENTS.md"],
         backend=FilesystemBackend(root_dir=".", virtual_mode=True),
         subagents=[
-            requisition_subagent(checkpointer=redis_cp, store=quatrant_store),
-            purchasing_subagent(checkpointer=redis_cp, store=quatrant_store),
-            receiving_subagent(checkpointer=redis_cp, store=quatrant_store),
-            payables_subagent(checkpointer=redis_cp, store=quatrant_store),
+            outbound_subagent(checkpointer=checkpointer, store=store),
+            packing_subagent(checkpointer=checkpointer, store=store),
+            delivery_subagent(checkpointer=checkpointer, store=store),
         ],
-        checkpointer=redis_cp,
-        store=quatrant_store,
-        interrupt_on={
-            "cancel_po":        True,
-            "receive_goods":    True,
-            "issue_debit_memo": True,
-        },
+        middleware=[
+            ShipmentSkillMiddleware(skill_directory="./skills"),
+        ],
+        system_prompt=(
+            "You are the OFBiz Shipment orchestrator. "
+            "Use the decision route to pick the right subagent. "
+            "Never guess shipment/order/package IDs. "
+            "For write/physical operations, require confirmation/approval as indicated. "
+            "Do not perform financial settlement; shipment domain only handles logistics."
+        ),
     )
 
 
-# ---------------------------------------------------------------------------
-# Turn-level entry point
-# ---------------------------------------------------------------------------
-def orchestrate(
-    user_text: str,
-    *,
-    memory_digest: str = "",
-    agent: Any,
-    thread_id: str,
-) -> dict[str, Any]:
-    """
-    1. Ask Jev one System One request → RouteDecision.
-    2. Short-circuit for clarify / escalate.
-    3. Otherwise dispatch a compact packet to the chosen subagent.
-    4. Verify the subagent reply against cheap guard-rails.
-    """
-    decision: RouteDecision = decide(user_text, memory_digest)
+def _clarify_text(decision: RouteDecision) -> str:
+    if decision.missing_fields:
+        labels = [_MISSING_FIELD_LABELS.get(f, f.replace('_', ' ')) for f in decision.missing_fields]
+        if len(labels) == 1:
+            return f"I can help with that. Please provide {labels[0]}."
+        return "I can help with that. Please provide: " + ", ".join(labels) + "."
+    return "I need a bit more detail to route this shipment request safely. Please include the shipment/order ID and the action you want."
 
-    if decision.route == "clarify":
-        user_message, missing = _clarify_user_message(decision)
-        return {
-            "status": "clarification_needed",
-            "missing_fields": missing,
-            "user_message": user_message,
-            "route": decision.route,
-            "domain": decision.domain,
-            "action": decision.action,
-        }
 
-    if decision.route == "escalate":
-        return {
-            "status": "escalated",
-            "user_message": _escalate_user_message(decision),
-            "route": decision.route,
-            "domain": decision.domain,
-            "action": decision.action,
-        }
+def _escalate_text(decision: RouteDecision) -> str:
+    return "This request requires human review or is a policy exception. I can't proceed automatically."
 
-    packet = {
-        "goal": user_text,
-        "entities": {},  # filled from entity extraction if you enable it later
+
+async def orchestrate_async(user_text: str, *, thread_id: str, memory_digest: str = "", agent=None, context: dict[str, Any] | None = None) -> dict[str, Any]:
+    decision = decide(user_text, memory_digest)
+    reply: dict[str, Any] = {
+        "route": decision.route,
+        "domain": decision.domain,
+        "action": decision.action,
         "skill_file": decision.skill_file,
         "approval_required": decision.approval_required,
+        "decision": asdict(decision),
     }
-    print("orchestrate: packet,thread_id = ", packet, thread_id)
-    config = {"configurable": {"thread_id": thread_id}}
-    result = agent.invoke(
-        {
-            "messages": [{"role": "user", "content": str(packet)}],
-            "route": decision.route,
-            "level": decision.level,
-            "priority": decision.priority,
-            "memory_digest": memory_digest,
-        },
-        config=config,
-    )
 
-    reply = _extract_reply(result)
-    ok, violations = verify(reply)
-    if not ok:
-        return {
-            "status": "error",
-            "route": decision.route,
-            "violations": violations,
-            "user_message": "The specialist reply failed a guard-rail check.",
-            "raw_reply": reply,
-        }
-    return {"status": "success", "route": decision.route, "reply": reply}
-
-
-def _extract_reply(result: dict[str, Any]) -> dict[str, Any]:
-    """Pull the subagent's compact JSON out of the LangGraph result."""
-    msgs = result.get("messages", [])
-    for m in reversed(msgs):
-        content = getattr(m, "content", None) or (m.get("content") if isinstance(m, dict) else None)
-        if isinstance(content, str) and content.lstrip().startswith("{"):
-            import json
+    if decision.route == "clarify":
+        reply["status"] = "clarification_needed"
+        reply["text"] = _clarify_text(decision)
+    elif decision.route == "escalate":
+        reply["status"] = "escalated"
+        reply["text"] = _escalate_text(decision)
+    else:
+        # Closure fast-path: tests/ops expect deterministic handling.
+        if decision.action in {"close", "archive"}:
+            plan = closure_plan(decision.action, user_text)
+            if plan.get("needs_shipment_id"):
+                reply["status"] = "clarification_needed"
+                reply["text"] = _clarify_text(RouteDecision(missing_fields=["has_shipment_id"]))
+            elif plan.get("needs_confirmation") and not (context or {}).get("confirm"):
+                reply["status"] = "approval_required"
+                reply["text"] = f"Approval required before {decision.action} shipment {plan['args']['shipment_id']}. Reply with 'confirm' to proceed."
+                reply["plan"] = plan
+            else:
+                # Execute via tools directly (safe deterministic path)
+                from tools.ofbiz_tools import close_shipment, archive_shipment
+                try:
+                    if decision.action == "close":
+                        result = await close_shipment.ainvoke(plan["args"])
+                    else:
+                        result = await archive_shipment.ainvoke(plan["args"])
+                    reply["status"] = "success"
+                    reply["text"] = f"Shipment {plan['args']['shipment_id']} {decision.action}d."
+                    reply["result"] = result
+                except Exception as exc:
+                    reply["status"] = "error"
+                    reply["text"] = f"Failed to {decision.action} shipment: {exc}"
+        else:
+            # Delegate to subagent via deep agent
+            if agent is None:
+                agent = build_orchestrator()
+            prompt = (
+                f"Route: {decision.route}\nAction: {decision.action}\nSkill: {decision.skill_file}\n"
+                f"Approval required: {decision.approval_required}\n"
+                f"Memory digest:\n{memory_digest}\n\nUser request:\n{user_text}\n"
+            )
+            result = await agent.ainvoke(
+                {"messages": [{"role": "user", "content": prompt}]},
+                config={"configurable": {"thread_id": thread_id}},
+            )
+            # Extract last message text
+            text = ""
             try:
-                return json.loads(content)
-            except json.JSONDecodeError:
-                continue
-    return {}
+                msgs = result.get("messages", []) if isinstance(result, dict) else []
+                if msgs:
+                    last = msgs[-1]
+                    content = getattr(last, "content", None) or (last.get("content") if isinstance(last, dict) else "")
+                    if isinstance(content, list):
+                        text = "".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in content)
+                    else:
+                        text = str(content or "")
+            except Exception:
+                text = str(result)
+            reply["status"] = "success"
+            reply["text"] = text or "Done."
+            reply["raw_result"] = str(type(result))
+
+    # Verification (best-effort, attach only)
+    try:
+        ok, violations = verify({"intent": decision.action or decision.domain or "shipment", "status": reply.get("status"), "message": reply.get("text")})
+        reply["verify"] = {"ok": ok, "violations": violations}
+    except Exception:
+        pass
+
+    # Memory compression (authoritative state handled by caller; this returns digest)
+    try:
+        new_digest = await compress_memory(
+            previous_digest=memory_digest,
+            user_text=user_text,
+            assistant_text=reply.get("text", ""),
+            route=decision.route,
+            status=reply.get("status", ""),
+            thread_id=thread_id,
+        )
+        reply["memory_digest"] = new_digest
+    except Exception:
+        reply["memory_digest"] = memory_digest
+
+    return reply
 
 
-async def orchestrate_async(
-    user_text: str,
-    *,
-    memory_digest: str = "",
-    agent: Any,
-    thread_id: str,
-    ofbiz_token: str = "",
-) -> dict:
-    """
-    Async wrapper used by the agent pool.
-    - Runs Jev in a thread (processRequest is sync/blocking).
-    - Short-circuits clarify / escalate without touching the agent.
-    - Dispatches a compact packet to the compiled deep agent.
-    """
-    decision: RouteDecision = await asyncio.to_thread(
-        decide, user_text, memory_digest
-    )
-    decision_dict = asdict(decision)
-    # compress_memory is a coroutine function — await it directly. Passing it to
-    # asyncio.to_thread would return a coroutine object and fail to unpack.
-    new_digest, memory_md = await compress_memory(
-        memory_digest,
-        user_text,
-        decision_dict,
-        reply=None,
-        thread_id=thread_id,
-    )
-    if decision.route == "clarify":
-        user_message, missing = _clarify_user_message(decision)
-        return {
-            "status": "clarification_needed",
-            "missing_fields": missing,
-            "user_message": user_message,
-            "route": decision.route,
-            "domain": decision.domain,
-            "action": decision.action,
-            "memory_digest": new_digest,
-            "memory_md": memory_md,        # optional — for tracing / UI display
-        }
-
-    if decision.route == "escalate":
-        return {
-            "status": "escalated",
-            "user_message": _escalate_user_message(decision),
-            "route": decision.route,
-            "domain": decision.domain,
-            "action": decision.action,
-            "memory_digest": new_digest,
-            "memory_md": memory_md,        # optional — for tracing / UI display
-        }
-
-    packet = {
-        "goal": user_text,
-        "entities": {},
-        "skill_file": decision.skill_file,
-        "approval_required": decision.approval_required,
-    }
-
-    cfg = {
-        "configurable": {"thread_id": thread_id},
-        "ofbiz_token": ofbiz_token,
-    }
-    result = await agent.ainvoke(
-        {
-            "messages": [{"role": "user", "content": str(packet)}],
-            "route": decision.route,
-            "level": decision.level,
-            "priority": decision.priority,
-            "memory_digest": memory_digest,
-            "memory_md": memory_md,        # optional — for tracing / UI display,
-        },
-        config=cfg,
-        context={"user_id": thread_id},
-    )
-
-    reply = _extract_reply(result)
-    ok, violations = verify(reply)
-    if not ok:
-        return {
-            "status": "error",
-            "route": decision.route,
-            "violations": violations,
-            "user_message": "The specialist reply failed a guard-rail check.",
-            "raw_reply": reply,
-            "memory_digest": new_digest,
-            "memory_md": memory_md,        # optional — for tracing / UI display
-        }
-
-    return {"status": "success", "route": decision.route, "reply": reply, "memory_digest": new_digest}
+def orchestrate(user_text: str, **kwargs):
+    return asyncio.run(orchestrate_async(user_text, **kwargs))

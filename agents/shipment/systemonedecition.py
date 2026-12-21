@@ -1,192 +1,68 @@
-"""System One routing for the OFBiz Procure-to-Pay (P2P) agent.
+# systemonedecition.py
+"""System One routing for the OFBiz Shipment agent.
 
-- Converts P2P domain questions into the System One ``questions`` payload.
-- Performs ONE System One call per user turn.
-- Encodes the routing/approval policy in deterministic Python.
-
-The policy is intentionally a sibling of ``agents/orders/systemonedecition.py``:
-same shape, different domain vocabulary (requisition, purchasing, receiving,
-payables) and P2P guard-rails (R-P2P-001..011).
+Converts shipment domain questions into System One payloads, performs one
+System One call per turn, and applies deterministic routing/guard policy.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any, Literal
+import re
 
 from systemoneconnect import processRequest, choice, noul, score
 
 
-# --------------------------------------------------------------------------
-# 1. Domain questions (Jev `choice` / `noul` / `score`)
-# --------------------------------------------------------------------------
-FILE_OPTIONS = {
-    "requisition": "Purchase requisition: create, approve, check internal demand.",
-    "purchasing":  "Purchase orders: create, convert from requisition, amend, cancel.",
-    "receiving":   "Goods receipt (GR) and return-to-vendor (RTV).",
-    "payables":    "Vendor invoice (bill), 3-way match, debit memo.",
-    "router":      "Cross-cutting policy / guard-rail reference docs.",
-}
-
 DOMAIN_QUESTIONS: dict[str, Any] = {
-    # ------------------------------------------------------------------
-    # ROUTING — which subagent owns this request?
-    # ------------------------------------------------------------------
     "domain": {
         "type": "choice",
-        "instructions": (
-            "Which OFBiz Procure-to-Pay flow/action does the request belong to? "
-            "Choose exactly one primary domain, even if several are mentioned."
-        ),
+        "instructions": "Which OFBiz Shipment flow/action does the request belong to? Choose exactly one primary domain.",
         "criteria": {
-            "requisition": "Purchase requisition: create / approve / check internal demand.",
-            "purchasing":  "Purchase order: create / convert from requisition / amend / cancel.",
-            "receiving":   "Goods receipt (GR), inspection, return to vendor (RTV).",
-            "payables":    "Vendor invoice / bill, 3-way match, debit memo.",
-            "router":      "Cross-cutting policy / guard-rail reference docs.",
+            "outbound": "Outbound shipment creation, picklist generation, picking, shipment inspection.",
+            "packing": "Packaging, package content, carrier/routing, packing/shipping actions.",
+            "delivery": "Delivery confirmation, inbound receipt, shipping cost/ETA estimation.",
+            "router": "Cross-cutting shipment policy / guard-rail reference.",
         },
     },
-
     "action_verb": {
         "type": "choice",
-        "instructions": "What is the primary action the requester wants performed?",
+        "instructions": "What is the primary action requested?",
         "criteria": {
-            "create":   "Create a new record (requisition, PO, receipt, vendor invoice, debit memo).",
-            "read":     "Look up status, balance, match result, or a record.",
-            "update":   "Modify an existing record (quantity, date, price, delivery schedule).",
-            "convert":  "Convert one artifact into another (requisition → purchase order).",
-            "approve":  "Approve a requisition or release a PO for ordering.",
-            "receive":  "Record physical goods received against a purchase order.",
-            "return":   "Return goods to a vendor (RTV).",
-            "cancel":   "Cancel or void an existing requisition, PO, or vendor bill.",
-            "escalate": "Hand off to a human or another team.",
-            "explain":  "Explain a policy, rule, or how the system works.",
+            "create": "Create a new shipment/package/record.",
+            "read": "Look up shipment/package/delivery status or records.",
+            "pick": "Generate/progress picklist or mark picked.",
+            "pack": "Pack items into packages or mark packed.",
+            "ship": "Assign carrier/tracking and mark shipped.",
+            "deliver": "Confirm delivery.",
+            "estimate": "Estimate shipping cost / ETA.",
+            "receive": "Record inbound receipt.",
+            "close": "Close a shipment after delivery.",
+            "archive": "Archive a closed shipment.",
+            "explain": "Explain shipment policy/rules.",
+            "escalate": "Hand off to a human.",
         },
     },
-
-    # ------------------------------------------------------------------
-    # IDENTIFIERS — does the request carry the IDs needed to act?
-    # ------------------------------------------------------------------
-    "has_requisition_id": {
-        "type": "noul",
-        "instructions": "The request contains an explicit purchase requisition ID.",
-    },
-    "has_po_id": {
-        "type": "noul",
-        "instructions": "The request contains an explicit purchase order ID.",
-    },
-    "has_receipt_id": {
-        "type": "noul",
-        "instructions": "The request contains an explicit goods-receipt / GRN ID.",
-    },
-    "has_invoice_id": {
-        "type": "noul",
-        "instructions": "The request contains an explicit vendor invoice / bill ID.",
-    },
-    "has_vendor_id": {
-        "type": "noul",
-        "instructions": "The request contains an explicit supplier / vendor party ID.",
-    },
-    "has_line_item": {
-        "type": "noul",
-        "instructions": (
-            "The request references a specific line item (order_item_seq_id, "
-            "requisition item, SKU, or product_id) rather than only the header."
-        ),
-    },
-
-    # ------------------------------------------------------------------
-    # WRITE-PATH GATES — approval and guard-rail preconditions
-    # ------------------------------------------------------------------
-    "is_write_operation": {
-        "type": "noul",
-        "instructions": (
-            "Executing this request would create, modify, cancel, receive or "
-            "convert an ERP record (i.e. not a read-only query)."
-        ),
-    },
-    "amount_sensitive": {
-        "type": "noul",
-        "instructions": (
-            "The request involves a monetary amount, vendor commitment, debit memo, "
-            "or invoice value whose amount matters for approval."
-        ),
-    },
-    "policy_exception": {
-        "type": "noul",
-        "instructions": (
-            "The request asks for an exception to a stated P2P policy (e.g. receive "
-            "beyond ordered quantity, pay an unmatched invoice, cancel a PO already "
-            "received, return beyond received quantity)."
-        ),
-    },
-    "prior_failure": {
-        "type": "noul",
-        "instructions": (
-            "The requester indicates they have already tried to resolve this and "
-            "failed, or that this is a repeat issue."
-        ),
-    },
-    "wants_human": {
-        "type": "noul",
-        "instructions": (
-            "The requester explicitly asks to speak with a human, or expresses "
-            "distrust of automated responses."
-        ),
-    },
-
-    # ------------------------------------------------------------------
-    # SCORES — gradable quantities used for thresholding, not routing
-    # ------------------------------------------------------------------
-    "complexity": {
-        "type": "score",
-        "instructions": "How much analysis, planning, or multi-step reasoning does this request need?",
-        "criteria": [
-            "single lookup or definition",
-            "needs comparison or a few steps",
-            "multi-step analysis or planning",
-            "needs code, design, or deep reasoning",
-        ],
-    },
-    "urgency": {
-        "type": "score",
-        "instructions": "How time-sensitive is the request?",
-        "criteria": [
-            "no deadline",
-            "can wait until this week",
-            "needs attention today",
-            "immediate action required (production line down, payment run)",
-        ],
-    },
-    "ambiguity": {
-        "type": "score",
-        "instructions": "How ambiguous is the request?",
-        "criteria": [
-            "fully specified",
-            "minor detail missing but inferable",
-            "key identifier or intent unclear",
-            "critical identifier or intent missing",
-        ],
-    },
-    "emotional_intensity": {
-        "type": "score",
-        "instructions": "How emotionally charged is the language?",
-        "criteria": [
-            "neutral and factual",
-            "slightly concerned",
-            "frustrated or anxious",
-            "hostile, accusatory, or threatening escalation",
-        ],
-    },
+    "has_shipment_id": {"type": "noul", "instructions": "The request contains an explicit shipment ID."},
+    "has_order_id": {"type": "noul", "instructions": "The request contains an explicit sales/order ID."},
+    "has_picklist_id": {"type": "noul", "instructions": "The request contains an explicit picklist ID."},
+    "has_package_id": {"type": "noul", "instructions": "The request contains an explicit package ID."},
+    "has_carrier": {"type": "noul", "instructions": "The request contains an explicit carrier party/method."},
+    "has_tracking": {"type": "noul", "instructions": "The request contains an explicit tracking number."},
+    "is_write_operation": {"type": "noul", "instructions": "Executing this request would create/modify/cancel/ship/close/archive ERP records."},
+    "policy_exception": {"type": "noul", "instructions": "The request asks for an exception to shipment policy/guard rails."},
+    "physical_sensitive": {"type": "noul", "instructions": "The request involves physical warehouse/shipping actions or sensitive physical movement."},
+    "prior_failure": {"type": "noul", "instructions": "The requester indicates a prior failed attempt."},
+    "wants_human": {"type": "noul", "instructions": "The requester explicitly asks for a human."},
+    "complexity": {"type": "score", "instructions": "How much analysis or multi-step reasoning is needed?", "criteria": ["single lookup", "few steps", "multi-step", "deep reasoning"]},
+    "urgency": {"type": "score", "instructions": "How time-sensitive is the request?", "criteria": ["no deadline", "this week", "today", "immediate"]},
+    "ambiguity": {"type": "score", "instructions": "How ambiguous is the request?", "criteria": ["fully specified", "minor gap", "key id/intent unclear", "critical missing"]},
+    "emotional_intensity": {"type": "score", "instructions": "How emotionally charged is the language?", "criteria": ["neutral", "concerned", "frustrated", "hostile/threatening"]},
 }
 
 
-# --------------------------------------------------------------------------
-# 2. Deterministic policy: compose atomic Jev answers into a route
-# --------------------------------------------------------------------------
 @dataclass
 class RouteDecision:
-    route: Literal["requisition", "purchasing", "receiving", "payables",
-                   "router", "clarify", "escalate"] = "clarify"
+    route: Literal["outbound", "packing", "delivery", "router", "clarify", "escalate"] = "clarify"
     level: Literal["simple", "super"] = "simple"
     priority: Literal["normal", "urgent"] = "normal"
     approval_required: bool = False
@@ -198,47 +74,70 @@ class RouteDecision:
     raw: dict[str, Any] = field(default_factory=dict)
 
 
-# --- thresholds (tune with real data) --------------------------------------
-AMBIGUITY_CLARIFY   = 0.65
-CONFIDENCE_MIN      = 0.55
-HUMAN_ESCALATE      = 0.80
-POLICY_EXCEPTION    = 0.70
-COMPLEXITY_SUPER    = 0.55
-URGENCY_URGENT      = 0.70
-EMOTION_URGENT      = 0.60
+AMBIGUITY_CLARIFY = 0.65
+CONFIDENCE_MIN = 0.55
+HUMAN_ESCALATE = 0.80
+POLICY_EXCEPTION = 0.70
+COMPLEXITY_SUPER = 0.55
+URGENCY_URGENT = 0.70
+EMOTION_URGENT = 0.60
 
 _SKILL_FOR = {
-    "requisition": "skills/05-requisition/05.1-requisition-create.md",
-    "purchasing":  "skills/06-purchase-order/06.2-po-create.md",
-    "receiving":   "skills/07-receiving/07.1-goods-receipt.md",
-    "payables":    "skills/08-payables/08.1-vendor-invoice.md",
-    "router":      "skills/SKILL.md",
+    "outbound": "skills/05-outbound/05.1-shipment-create.md",
+    "packing": "skills/06-packing/06.1-package-create.md",
+    "delivery": "skills/07-delivery/07.1-delivery-confirm.md",
+    "router": "skills/SKILL.md",
 }
 
-_REQUIRED_IDS: dict[tuple[str, str], tuple[str, ...]] = {
-    ("requisition", "read"):    ("has_requisition_id",),
-    ("requisition", "update"):  ("has_requisition_id",),
-    ("requisition", "approve"): ("has_requisition_id",),
-    ("requisition", "cancel"):  ("has_requisition_id",),
-    ("purchasing",  "read"):    ("has_po_id",),
-    ("purchasing",  "update"):  ("has_po_id",),
-    ("purchasing",  "cancel"):  ("has_po_id",),
-    ("purchasing",  "convert"): ("has_requisition_id",),
-    ("purchasing",  "create"):  ("has_vendor_id",),
-    ("receiving",   "read"):    ("has_po_id",),
-    ("receiving",   "receive"): ("has_po_id",),
-    ("receiving",   "create"):  ("has_po_id",),
-    # An RTV can be identified by either the PO or the receipt it returns.
-    ("receiving",   "return"):  ("has_po_id", "has_receipt_id"),
-    ("payables",    "read"):    ("has_invoice_id",),
-    ("payables",    "update"):  ("has_invoice_id",),
-    ("payables",    "cancel"):  ("has_invoice_id",),
-    # A vendor bill references a PO; a debit memo references the invoice.
-    ("payables",    "create"):  ("has_po_id", "has_invoice_id"),
+_CLOSURE_SKILL = {
+    "close": "skills/09-closure/09.1-shipment-close.md",
+    "archive": "skills/09-closure/09.2-shipment-archive.md",
 }
 
-# Actions that must be confirmed by a human regardless of amount.
-_ALWAYS_APPROVAL_ACTIONS = {"approve", "receive", "return", "cancel"}
+_SHIPMENT_ID_RE = re.compile(r"\b(?:SHP-\d+|SHIP-\d+|\d{4,})\b", re.IGNORECASE)
+_SHIPMENT_KEY_RE = re.compile(r"\bshipment(?:_?id)?\s*[:=#]?\s*([A-Z0-9-]+)\b", re.IGNORECASE)
+_CONFIRM_RE = re.compile(r"\b(confirm|confirmed|yes|proceed|go ahead)\b", re.IGNORECASE)
+
+
+def extract_shipment_id(text: str) -> str | None:
+    if not text:
+        return None
+    # Prefer explicit key/value forms.
+    m = _SHIPMENT_KEY_RE.search(text)
+    if m:
+        val = m.group(1).strip()
+        # Avoid capturing generic words like "the"
+        if val and val.lower() not in {"the", "a", "an"} and not val.lower().startswith("ship"):
+            # if it's a number or SHP/SHIP token
+            if val.isdigit() or val.upper().startswith(("SHP-", "SHIP-")):
+                return val
+    # Explicit tokens
+    m2 = re.search(r"\b(SHP-\d+|SHIP-\d+)\b", text, re.IGNORECASE)
+    if m2:
+        return m2.group(1)
+    # Generic "close/archive shipment 10000"
+    m3 = re.search(r"\b(?:close|archive|confirm|deliver|pack|pick|ship)\s+shipment\s+([A-Z0-9-]+)\b", text, re.IGNORECASE)
+    if m3:
+        val = m3.group(1)
+        if val.lower() not in {"the", "a", "an"}:
+            return val
+    # "shipment 10000 was..." / generic id mention
+    m4 = re.search(r"\bshipment\s+(\d{4,})\b", text, re.IGNORECASE)
+    if m4:
+        return m4.group(1)
+    return None
+
+
+def closure_plan(action: str, user_text: str) -> dict[str, Any]:
+    shipment_id = extract_shipment_id(user_text)
+    if not shipment_id:
+        return {"needs_shipment_id": True}
+    tool = "close_shipment" if action == "close" else "archive_shipment"
+    confirmed = bool(_CONFIRM_RE.search(user_text or ""))
+    plan = {"tool": tool, "args": {"shipment_id": shipment_id}, "needs_confirmation": not confirmed}
+    if confirmed:
+        plan["execute"] = True
+    return plan
 
 
 def decide(user_text: str, memory_digest: str = "") -> RouteDecision:
@@ -254,120 +153,178 @@ def decide(user_text: str, memory_digest: str = "") -> RouteDecision:
     emotion = score(result, "emotional_intensity")
 
     is_write = noul(result, "is_write_operation") > 0.5
-    amount_sensitive = noul(result, "amount_sensitive") > 0.5
+    physical_sensitive = noul(result, "physical_sensitive") > 0.5
     policy_exc = noul(result, "policy_exception") > POLICY_EXCEPTION
-    prior_failure = noul(result, "prior_failure") > 0.75
     wants_human = noul(result, "wants_human") > HUMAN_ESCALATE
+    prior_failure = noul(result, "prior_failure") > 0.75
 
-    # 1) Hard escalations ----------------------------------------------------
+    # 1) Hard escalations
     if wants_human or policy_exc:
-        return RouteDecision(
-            route="escalate", level="super", priority="urgent",
-            confidence=max(noul(result, "wants_human"), policy_exc),
-            domain=domain, action=action, raw=result,
-        )
+        return RouteDecision(route="escalate", level="super", priority="urgent",
+                             confidence=max(noul(result, "wants_human"), float(policy_exc)),
+                             domain=domain, action=action, raw=result)
 
-    # 2) Missing required ID for the identified domain/action → clarify -----
-    req_ids = _REQUIRED_IDS.get((domain, action), ())
-    if req_ids:
-        satisfied = [q for q in req_ids if noul(result, q) > 0.5]
-        if not satisfied:
-            return RouteDecision(
-                route="clarify", missing_fields=[req_ids[0]],
-                confidence=domain_conf, domain=domain, action=action, raw=result,
-            )
+    # 2) Required IDs
+    if domain == "outbound" and action == "create" and noul(result, "has_order_id") <= 0.5:
+        return RouteDecision(route="clarify", missing_fields=["has_order_id"], confidence=domain_conf,
+                             domain=domain, action=action, raw=result)
 
-    # 3) Ambiguity → clarify -------------------------------------------------
+    shipment_scoped = {
+        ("outbound", "pick"),
+        ("packing", "pack"),
+        ("packing", "ship"),
+        ("delivery", "deliver"),
+        ("delivery", "estimate"),
+    }
+    if (domain, action) in shipment_scoped and noul(result, "has_shipment_id") <= 0.5:
+        return RouteDecision(route="clarify", missing_fields=["has_shipment_id"], confidence=domain_conf,
+                             domain=domain, action=action, raw=result)
+
+    if action in {"close", "archive"}:
+        has_id = bool(extract_shipment_id(user_text))
+        if not has_id:
+            return RouteDecision(route="clarify", missing_fields=["has_shipment_id"], confidence=domain_conf,
+                                 domain=domain, action=action, raw=result)
+        skill = _CLOSURE_SKILL[action]
+        return RouteDecision(route=domain if domain in _SKILL_FOR else "packing", level="simple",
+                             priority="urgent" if (urgency >= URGENCY_URGENT or emotion >= EMOTION_URGENT) else "normal",
+                             approval_required=True, skill_file=skill, confidence=domain_conf,
+                             domain=domain, action=action, raw=result)
+
+    # 3) Ambiguity
     if ambiguity >= AMBIGUITY_CLARIFY:
         missing: list[str] = []
         if domain_conf < CONFIDENCE_MIN:
             missing.append("domain")
         if not action:
             missing.append("action_verb")
-        return RouteDecision(
-            route="clarify", missing_fields=missing,
-            confidence=1.0 - ambiguity, domain=domain, action=action, raw=result,
-        )
+        if not missing:
+            missing = ["action_verb"]
+        return RouteDecision(route="clarify", missing_fields=missing, confidence=1.0 - ambiguity,
+                             domain=domain, action=action, raw=result)
 
-    # 4) Low domain confidence → don't guess; route to router skill ---------
+    # 4) Low confidence
     if domain_conf < CONFIDENCE_MIN:
-        return RouteDecision(
-            route="router", level="super",
-            skill_file=_SKILL_FOR["router"],
-            confidence=domain_conf, raw=result,
-            domain=domain, action=action,
-        )
+        return RouteDecision(route="router", level="super", skill_file=_SKILL_FOR["router"],
+                             confidence=domain_conf, domain=domain, action=action, raw=result)
 
-    # 5) Model tier & priority ----------------------------------------------
-    level = "super" if (complexity >= COMPLEXITY_SUPER or amount_sensitive) else "simple"
+    level = "super" if (complexity >= COMPLEXITY_SUPER or physical_sensitive) else "simple"
     priority = "urgent" if (urgency >= URGENCY_URGENT or emotion >= EMOTION_URGENT) else "normal"
-
-    # 6) Approval gate — writes touching money, retries, or a guarded action
     approval_required = is_write and (
-        amount_sensitive or prior_failure or action in _ALWAYS_APPROVAL_ACTIONS
+        action in {"pick", "pack", "ship", "deliver", "receive", "close", "archive", "create", "update"}
+        or prior_failure
+        or physical_sensitive
     )
 
-    return RouteDecision(
-        route=domain,
-        level=level,
-        priority=priority,
-        approval_required=approval_required,
-        skill_file=_SKILL_FOR.get(domain),
-        confidence=domain_conf,
-        domain=domain,
-        action=action,
-        raw=result,
-    )
+    return RouteDecision(route=domain if domain in _SKILL_FOR else "router", level=level, priority=priority,
+                         approval_required=approval_required, skill_file=_SKILL_FOR.get(domain, _SKILL_FOR["router"]),
+                         confidence=domain_conf, domain=domain, action=action, raw=result)
+
+
+def _as_bool(v: Any) -> bool:
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        return v.strip().lower() in {"true", "1", "yes", "y"}
+    return bool(v)
 
 
 def verify(reply: dict[str, Any]) -> tuple[bool, list[str]]:
-    """Cheap structural verifier for a P2P subagent reply.
-
-    Heavy guard-rails (R-P2P-*) are checked here, not in the LLM.
-    """
+    """Deterministic guard-rail checks for shipment replies."""
     violations: list[str] = []
     if not isinstance(reply, dict):
         return False, ["reply is not an object"]
-    if "intent" not in reply:
+    intent = reply.get("intent")
+    if not intent:
         violations.append("missing intent")
 
-    intent = reply.get("intent")
+    status = reply.get("status")
+    known_statuses = {
+        "SHIPMENT_INPUT", "SHIPMENT_PICKED", "SHIPMENT_PACKED", "SHIPMENT_SHIPPED",
+        "SHIPMENT_DELIVERED", "SHIPMENT_CANCELLED",
+        "success", "clarification_needed", "approval_required", "error",
+    }
+    if status and isinstance(status, str) and status.upper().startswith("SHIPMENT_") and status not in {
+        "SHIPMENT_INPUT", "SHIPMENT_PICKED", "SHIPMENT_PACKED", "SHIPMENT_SHIPPED", "SHIPMENT_DELIVERED", "SHIPMENT_CANCELLED"
+    }:
+        violations.append(f"unknown shipment status: {status}")
 
-    if intent == "goods_receipt":
-        received = reply.get("received_quantity")
-        ordered = reply.get("ordered_quantity")
-        if received is not None and ordered is not None:
-            tolerance = float(reply.get("over_receipt_tolerance", 0.0) or 0.0)
-            if received > ordered * (1 + tolerance):
-                violations.append("R-P2P-005: received_quantity exceeds ordered quantity + tolerance")
+    # R-SHP-001 partial flag mandatory when items present
+    items = reply.get("items")
+    if isinstance(items, list) and items and "partial_shipment" not in reply:
+        violations.append("R-SHP-001: partial_shipment flag is required when items are present")
+    if "partial_shipment" in reply and not isinstance(reply.get("partial_shipment"), bool):
+        # allow bool-like but normalize
+        pass
 
-    if intent == "vendor_return":
-        qty = reply.get("return_quantity")
-        received = reply.get("received_quantity")
-        if qty is not None and received is not None and qty > received:
-            violations.append("R-P2P-006: return_quantity exceeds received quantity")
+    # R-SHP-002 shipped without tracking rejected
+    tracking = reply.get("tracking_numbers")
+    if status == "SHIPMENT_SHIPPED":
+        has_tracking = False
+        if isinstance(tracking, dict):
+            has_tracking = any(str(v).strip() for v in tracking.values())
+        elif isinstance(tracking, list):
+            has_tracking = any(str(v).strip() for v in tracking)
+        elif isinstance(tracking, str):
+            has_tracking = bool(tracking.strip())
+        if not has_tracking:
+            violations.append("R-SHP-002: shipped shipment requires tracking number(s)")
+        # F-4 expected delivery date required when ship date is provided/reported
+        if reply.get("ship_date") and not reply.get("expected_delivery_date"):
+            violations.append("F-4: shipped shipment requires expected_delivery_date")
 
-    if intent == "vendor_invoice":
-        amount = reply.get("invoice_amount")
-        if isinstance(amount, (int, float)) and amount < 0:
-            violations.append("R-P2P-007: negative vendor invoice amount")
-        matched = reply.get("matched_quantity")
-        received = reply.get("received_quantity")
-        if matched is not None and received is not None and matched > received:
-            violations.append("R-P2P-008: matched_quantity exceeds received quantity")
+    # R-SHP-003 pick quantity must reconcile
+    qty = reply.get("quantity")
+    qty_picked = reply.get("quantity_picked")
+    if qty is not None and qty_picked is not None:
+        try:
+            if float(qty_picked) != float(qty):
+                violations.append("R-SHP-003: quantity_picked must match quantity")
+        except (TypeError, ValueError):
+            pass
 
-    if intent == "debit_memo":
-        debit = reply.get("debit_amount")
-        invoice = reply.get("invoice_amount")
-        if isinstance(debit, (int, float)) and debit < 0:
-            violations.append("R-P2P-010: negative debit memo amount")
-        if (isinstance(debit, (int, float)) and isinstance(invoice, (int, float))
-                and debit > invoice):
-            violations.append("R-P2P-010: debit memo exceeds invoice value")
+    # F-5 completion pct range
+    pct = reply.get("picklist_completion_pct")
+    if pct is not None:
+        try:
+            p = float(pct)
+            if p < 0 or p > 100:
+                violations.append("F-5: picklist_completion_pct must be between 0 and 100")
+        except (TypeError, ValueError):
+            violations.append("F-5: picklist_completion_pct must be numeric")
 
-    if intent == "cancel_po":
-        received = reply.get("received_quantity")
-        if isinstance(received, (int, float)) and received > 0:
-            violations.append("R-P2P-004: cannot cancel a PO with received goods")
+    # R-SHP-004 package content needs ids and packed <= item quantity
+    if intent == "shipment_package_content":
+        if not reply.get("shipment_id") or not reply.get("shipment_package_seq_id"):
+            violations.append("R-SHP-004: package content requires shipment_id and shipment_package_seq_id")
+        packed = reply.get("packed_quantity")
+        item_qty = reply.get("item_quantity")
+        if packed is not None and item_qty is not None:
+            try:
+                if float(packed) > float(item_qty):
+                    violations.append("R-SHP-004: packed quantity exceeds item quantity")
+            except (TypeError, ValueError):
+                pass
+
+    # R-SHP-005 receipt must reconcile
+    if intent == "shipment_receipt":
+        recon = reply.get("reconciliation")
+        if isinstance(recon, dict) and recon.get("reconciled") is False:
+            violations.append("R-SHP-005: receipt reconciliation failed")
+
+    # Delivery never settles financially
+    if reply.get("financial_settlement") is True or str(reply.get("financial_settlement")).lower() == "true":
+        violations.append("delivery/shipment must not perform financial settlement")
+
+    # Closure rules
+    if intent == "shipment_close":
+        if status != "SHIPMENT_DELIVERED" or not _as_bool(reply.get("is_closed")):
+            violations.append("Clause 9.1: close requires delivered status and is_closed marker")
+    if intent == "shipment_archive":
+        if not _as_bool(reply.get("is_archived")):
+            violations.append("Clause 9.2: archive requires is_archived marker")
 
     return (len(violations) == 0), violations
+
+
+

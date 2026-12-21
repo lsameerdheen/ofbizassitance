@@ -1,42 +1,131 @@
-from fastapi import FastAPI, HTTPException, Annotated
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from typing import Literal
-from fastapi import Header
-import asyncio
+"""FastAPI surface for the OFBiz facility & inventory domain agent."""
+from __future__ import annotations
 
-app = FastAPI()
+import asyncio
+import os
+from typing import Annotated
+
+import uvicorn
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from agentworkflow import OfbizState, _startup
+from agentworkflow import app as wf_agents
+
+
+async def init():
+    print("agentworkflow._startup is called (facility_inventory)")
+    return await _startup()
+
+
+status = asyncio.run(init())
+
 
 class CommonHeaders(BaseModel):
+    host: str
+    user_agent: str | None = None
     ofbiztoken: str | None = None
+    Authorization: str | None = None
     refreshtoken: str | None = None
 
+
 class Turn(BaseModel):
-    message: str
     user_id: str
+    message: str
+    session_id: str | None = None
+
+
+app = FastAPI(title="OFBiz Facility & Inventory Agent")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*", "http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/healthz")
+@app.post("/healthz")
+def healthz():
+    return {"ok": True, "domain": "facility_inventory"}
+
 
 @app.post("/route")
 async def route_request(request: dict):
     domain = request.get("domain", "facility_inventory")
     if domain == "facility_inventory":
-        return {"target": "http://localhost:8093"}
-    else:
-        raise HTTPException(status_code=404, detail=f"Unknown domain: {domain}")
+        return {"target": f"http://127.0.0.1:{os.getenv('PORT', '8093')}"}
+    raise HTTPException(status_code=404, detail=f"Unknown domain: {domain}")
+
+
+def _reply_from(wf_response: dict) -> dict:
+    """Normalise the workflow response into a UI-friendly reply payload."""
+    result = wf_response.get("response") or {}
+    if isinstance(result, dict):
+        text = result.get("user_message") or result.get("reply") or result.get("message")
+        if text:
+            return {"reply": text, "result": result}
+    return {"reply": result, "result": result}
+
+
+@app.post("/auth")
+async def auth(headers: Annotated[CommonHeaders, Header()]):
+    wf_input: OfbizState = {
+        "question": "",
+        "knowledge": "",
+        "reply": None,
+        "ofbiztoken": headers.Authorization,
+        "response": None,
+        "action_type": "AUTHENTICATE",
+    }
+    wf_response = await wf_agents.ainvoke(wf_input)
+    if (wf_response.get("response") or {}).get("authendicated") == "False":
+        raise HTTPException(status_code=401, detail="Invalid OFBiz token")
+    return wf_response
+
 
 @app.post("/chat")
-async def chat(headers: Annotated[CommonHeaders, Header()] , turn: Turn):
+async def chat(headers: Annotated[CommonHeaders, Header()], turn: Turn):
     if not headers.ofbiztoken and not headers.refreshtoken:
         raise HTTPException(status_code=401, detail="Unauthorized")
-    # Placeholder implementation - in real system this would route to the agent workflow
-    return {"target": "http://localhost:8093", "domain": "facility_inventory", "message": "placeholder"}
+
+    wf_input: OfbizState = {
+        "question": turn.message,
+        "knowledge": (
+            "OFBiz facility & inventory domain documentation (facilities, locations, "
+            "inventory items, stock moves, receipts, shipments and reorder rules)."
+        ),
+        "reply": None,
+        "ofbiztoken": headers.ofbiztoken,
+        "refreshtoken": headers.refreshtoken,
+        "response": None,
+        "action_type": "ASSISTANT",
+        "user_id": turn.user_id,
+    }
+    wf_response = await wf_agents.ainvoke(wf_input)
+    return _reply_from(wf_response)
+
 
 @app.post("/refresh")
-async def refresh_token(headers: Annotated[CommonHeaders, Header()] , turn: Turn):
+async def refresh(headers: Annotated[CommonHeaders, Header()], turn: Turn):
     if not headers.ofbiztoken and not headers.refreshtoken:
         raise HTTPException(status_code=401, detail="Unauthorized")
-    # Placeholder implementation
-    return {"target": "http://localhost:8093", "domain": "facility_inventory", "message": "placeholder"}
 
-@app.post("/healthz")
-async def healthz():
-    return {"ok": True}
+    wf_input: OfbizState = {
+        "question": turn.message,
+        "knowledge": "OFBiz facility & inventory domain documentation.",
+        "reply": None,
+        "ofbiztoken": headers.ofbiztoken,
+        "refreshtoken": headers.refreshtoken,
+        "response": None,
+        "action_type": "REFRESHTOKEN",
+        "user_id": turn.user_id,
+    }
+    wf_response = await wf_agents.ainvoke(wf_input)
+    return wf_response
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8093")), log_level="DEBUG")

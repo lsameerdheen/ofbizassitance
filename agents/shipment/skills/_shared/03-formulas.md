@@ -1,4 +1,5 @@
 ---
+skill_id: SHP-SHARED-FORMULAS
 name: shipment_formulas
 description: Mathematical formulas for the shipment domain.
 ---

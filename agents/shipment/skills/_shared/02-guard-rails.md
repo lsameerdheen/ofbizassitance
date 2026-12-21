@@ -1,3 +1,9 @@
+---
+skill_id: SHP-SHARED-GUARD
+name: Shipment guard rails
+description: Shipment guard rails
+---
+
 ## R-SHP-001: Shipment Creation
 
 - **Condition**: All shipment details must be fully specified before creation.

@@ -37,3 +37,7 @@ ofbiz-mcp/src/security/public.pem
 *.pem
 agents/accounting/agent.py.tmp
 
+
+# scratch
+tmp_fix.py
+

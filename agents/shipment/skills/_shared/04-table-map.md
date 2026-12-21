@@ -1,4 +1,5 @@
 ---
+skill_id: SHP-SHARED-TABLEMAP
 name: shipment_table_map
 description: Mapping of data tables for the shipment domain.
 ---
