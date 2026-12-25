@@ -1,0 +1,356 @@
+name: ofbizassistance
+
+# Every published port matches the port declared by the corresponding
+# server.py/module. No host-to-container remapping is used for application
+# services (HOST_PORT == CONTAINER_PORT).
+
+x-agent-env: &agent-env
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+  REDIS_URL: redis://ofbiz-redis:6379/0
+  QDRANT_URL: http://ofbiz-qdrant:6333
+  QDRANT_COLLECTION: ofbiz_docker_memories
+  QDRANT_TIMEOUT: "60"
+  EMBEDDING_MODEL: openai:text-embedding-3-small
+  EMBEDDING_DIMS: "1536"
+  AGENT_MODEL: anthropic:claude-sonnet-5
+  AGENT_POOL_SIZE: "1"
+  MCP_BASE_URL: http://ofbiz-mcp:8000
+  MCP_SERVER_URL: http://ofbiz-mcp:8000/mcp
+  MCP_TIMEOUT: "60"
+  OFBIZ_BASE_URL: https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  OFBIZ_API_KEY: sk-1234567890
+  SYSTEMONE_API_URL: http://host.docker.internal:9931/v1/systemone
+  SYSTEMONE_API_KEY: sk-1234567890
+  SYSTEMONE_MODEL: laya
+  SYSTEMONE_TIMEOUT: "120"
+  OPENAI_API_BASE: http://host.docker.internal:4000/v1
+  OPENAI_BASE_URL: http://host.docker.internal:4000/v1
+  OPENAI_API_KEY: sk-1234567890
+  ANTHROPIC_API_KEY: sk-1234567890
+  LOG_LEVEL: INFO
+
+services:
+  ofbiz-redis:
+    image: redis/redis-stack-server:7.2.0-v6
+    container_name: ofbiz-redis
+    init: true
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ofbiz-qdrant:
+    image: qdrant/qdrant:v1.16.0
+    container_name: ofbiz-qdrant
+    init: true
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+
+  ofbiz-mcp:
+    build:
+      context: .
+      dockerfile: ofbiz-mcp/Dockerfile
+    container_name: ofbiz-mcp
+    init: true
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+      PORT: "8000"
+      OFBIZ_BASE_URL: https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+      OFBIZ_VERIFY_SSL: "false"
+      OFBIZ_TOKEN_PATH: /rest/auth/api/token
+      OFBIZ_USERNAME: ${OFBIZ_USERNAME:-admin}
+      OFBIZ_PASSWORD: ${OFBIZ_PASSWORD:-ofbiz}
+      POSTGRES_DSN: postgresql://ofbiz:ofbiz@host.docker.internal:5432/ofbiz
+      OKF_ROOT: /app/ofbiz-knowledge
+      OKF_DUCKDB: /tmp/ofbiz-okf.duckdb
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+
+  ofbiz-knowledge:
+    build:
+      context: .
+      dockerfile: docker/ofbiz-knowledge/Dockerfile
+    container_name: ofbiz-knowledge
+    init: true
+    ports:
+      - "8086:8086"
+
+  ofbiz-agent-frontend:
+    build:
+      context: ./ofbiz-agent-frontend
+      dockerfile: Dockerfile
+    container_name: ofbiz-agent-frontend
+    init: true
+    ports:
+      - "5173:5173"
+
+  ofbiz-accounting:
+    build:
+      context: .
+      dockerfile: agents/accounting/Dockerfile_accounting
+    container_name: ofbiz-accounting
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8091"
+    ports:
+      - "8091:8091"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-content:
+    build:
+      context: .
+      dockerfile: agents/content/Dockerfile_content
+    container_name: ofbiz-content
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8098"
+    ports:
+      - "8098:8098"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-facility-inventory:
+    build:
+      context: .
+      dockerfile: agents/facility_inventory/Dockerfile_facility_inventory
+    container_name: ofbiz-facility-inventory
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8093"
+    ports:
+      - "8093:8093"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-humanres:
+    build:
+      context: .
+      dockerfile: agents/humanres/Dockerfile_humanres
+    container_name: ofbiz-humanres
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8097"
+    ports:
+      - "8097:8097"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-marketing:
+    build:
+      context: .
+      dockerfile: agents/marketing/Dockerfile_marketing
+    container_name: ofbiz-marketing
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8096"
+    ports:
+      - "8096:8096"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-orders:
+    build:
+      context: .
+      dockerfile: agents/orders/Dockerfile_order
+    container_name: ofbiz-orders
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8089"
+    ports:
+      - "8089:8089"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-other:
+    build:
+      context: .
+      dockerfile: agents/other/Dockerfile_other
+    container_name: ofbiz-other
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8100"
+    ports:
+      - "8100:8100"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-party:
+    build:
+      context: .
+      dockerfile: agents/party/Dockerfile_party
+    container_name: ofbiz-party
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8094"
+    ports:
+      - "8094:8094"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-product:
+    build:
+      context: .
+      dockerfile: agents/product/Dockerfile_product
+    container_name: ofbiz-product
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8095"
+    ports:
+      - "8095:8095"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-purchaseorder:
+    build:
+      context: .
+      dockerfile: agents/purchaseorder/Dockerfile_purchaseorder
+    container_name: ofbiz-purchaseorder
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8090"
+    ports:
+      - "8090:8090"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-security:
+    build:
+      context: .
+      dockerfile: agents/security/Dockerfile_security
+    container_name: ofbiz-security
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8099"
+    ports:
+      - "8099:8099"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-shipment:
+    build:
+      context: .
+      dockerfile: agents/shipment/Dockerfile_shipment
+    container_name: ofbiz-shipment
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8092"
+    ports:
+      - "8092:8092"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy
+
+  ofbiz-workeffort:
+    build:
+      context: .
+      dockerfile: agents/workeffort/Dockerfile_workeffort
+    container_name: ofbiz-workeffort
+    init: true
+    environment:
+      <<: *agent-env
+      PORT: "8101"
+    ports:
+      - "8101:8101"
+    command: ["python", "-m", "server"]
+    depends_on:
+      ofbiz-redis:
+        condition: service_healthy
+      ofbiz-qdrant:
+        condition: service_started
+      ofbiz-mcp:
+        condition: service_healthy

@@ -20,10 +20,21 @@ memory/
 *.log
 agents/*/server_out*.log
 agents/*/server_err*.log
+*.duckdb
+*.duckdb.wal
+output.json
+*.bak
+*.orig
 
 # Node
 node_modules/
 ofbiz-agent-frontend/dist/
+ofbiz-agent-frontend/.vite/
+
+# Test / coverage artifacts
+.coverage
+htmlcov/
+*.egg-info/
 
 # OS/editor
 .DS_Store

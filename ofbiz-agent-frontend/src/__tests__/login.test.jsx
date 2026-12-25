@@ -157,7 +157,7 @@ describe('login gateway', () => {
     const user = await loginWithMock()
 
     expect(screen.getByText(/welcome back/i)).toBeInTheDocument()
-    expect(screen.getByText(/mock ofbiz token/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/mock ofbiz token/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/ofbiz session \(admin\)/i)).toBeInTheDocument()
     expect(user).toBeDefined()
     expect(fetch).not.toHaveBeenCalled()

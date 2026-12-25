@@ -105,7 +105,7 @@ describe('mock chat mode', () => {
     await user.click(toolButton)
 
     expect(screen.getByText(/Skill Parameters/)).toBeInTheDocument()
-    expect(screen.getByText(/"sku": "SKU-9988"/)).toBeInTheDocument()
+    expect(screen.getAllByText(/"sku": "SKU-9988"/).length).toBeGreaterThan(0)
     expect(screen.getByText(/available_qty/)).toBeInTheDocument()
   })
 

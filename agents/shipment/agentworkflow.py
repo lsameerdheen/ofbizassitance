@@ -66,22 +66,26 @@ def _unwrap(result: Any) -> Any:
     return result
 
 
-async def ofbizserver_ofbiz_api_validateToken(headers: dict) -> dict:
+async def ofbizserver_ofbiz_api_validateToken(ofbiztoken: str) -> Any:
     async with _mcp_client() as client:
-        res = await client.call_tool("ofbizserver_ofbiz_api_validateToken", {"headers": headers})
-    return _unwrap(res) or {}
+        res = await client.call_tool(
+            "ofbizserver_ofbiz_api_validateToken", {"ofbiztoken": ofbiztoken}
+        )
+    return _unwrap(res)
 
 
-async def ofbizserver_ofbiz_api_getToken(headers: dict) -> dict:
+async def ofbizserver_ofbiz_api_getToken(auth: str) -> Any:
     async with _mcp_client() as client:
-        res = await client.call_tool("ofbizserver_ofbiz_api_getToken", {"headers": headers})
-    return _unwrap(res) or {}
+        res = await client.call_tool("ofbizserver_ofbiz_api_getToken", {"auth": auth})
+    return _unwrap(res)
 
 
-async def ofbizserver_ofbiz_api_refresh(headers: dict) -> dict:
+async def ofbizserver_ofbiz_api_refresh(refreshtoken: str) -> Any:
     async with _mcp_client() as client:
-        res = await client.call_tool("ofbizserver_ofbiz_api_refresh", {"headers": headers})
-    return _unwrap(res) or {}
+        res = await client.call_tool(
+            "ofbizserver_ofbiz_api_refreshToken", {"ofbiztoken": refreshtoken}
+        )
+    return _unwrap(res)
 
 
 class OfbizState(TypedDict, total=False):
@@ -106,6 +110,7 @@ _agents: list[_BoundAgent] = []
 _agent_rr: itertools.cycle[_BoundAgent] | None = None
 _memory: MemoryHandles | None = None
 _pool_ready = False
+_pool_loop: asyncio.AbstractEventLoop | None = None
 _pool_lock = asyncio.Lock()
 
 
@@ -114,12 +119,18 @@ def _digest_for_memory(text: str) -> str:
 
 
 async def _get_pool() -> list[_BoundAgent]:
-    global _agents, _agent_rr, _memory, _pool_ready
-    if _pool_ready:
+    global _agents, _agent_rr, _memory, _pool_ready, _pool_loop
+    loop = asyncio.get_running_loop()
+    if _pool_ready and _pool_loop is loop:
         return _agents
     async with _pool_lock:
-        if _pool_ready:
+        if _pool_ready and _pool_loop is loop:
             return _agents
+        if _pool_ready and _memory is not None:
+            try:
+                await _memory.__aexit__(None, None, None)
+            except Exception as exc:
+                logger.warning("Closing stale shipment memory handles failed: %s", exc)
         _memory = MemoryHandles()
         await _memory.__aenter__()
         _agents = []
@@ -127,6 +138,7 @@ async def _get_pool() -> list[_BoundAgent]:
             agent = shipment_orchestrator(checkpointer=_memory.redis_cp, store=_memory.ltm_store)
             _agents.append(_BoundAgent(agent=agent, lock=asyncio.Lock()))
         _agent_rr = itertools.cycle(_agents)
+        _pool_loop = loop
         _pool_ready = True
         logger.info("Shipment agent pool ready (%d workers)", len(_agents))
         return _agents
@@ -139,40 +151,45 @@ def _next_agent() -> _BoundAgent:
 
 
 async def _startup():
-    await _get_pool()
+    # Agent pool and Redis/Qdrant handles must be created on the Uvicorn event
+    # loop, not during the import-time asyncio.run() in server.py.
     return {"ok": True}
 
 
-async def authenticate(state: OfbizState) -> Command[Literal["assistant", "__end__"]]:
-    token = state.get("ofbiztoken") or ""
-    headers = {"Authorization": token}
+async def authenticate(state: OfbizState) -> Command[Literal["__end__"]]:
+    basic_token = (state.get("ofbiztoken") or "").removeprefix("Basic ")
     try:
-        result = await ofbizserver_ofbiz_api_getToken(headers)
+        result = await ofbizserver_ofbiz_api_getToken(basic_token)
     except Exception as exc:
         logger.exception("MCP auth failed: %s", exc)
         return Command(goto=END, update={"response": {"authendicated": "False", "error": str(exc)}})
 
-    # MCP getToken returns token payload; treat presence of access_token/token as success
-    access = None
-    if isinstance(result, dict):
-        access = result.get("access_token") or result.get("token") or result.get("ofbizToken")
+    data = result.get("data") if isinstance(result, dict) else None
+    data = data if isinstance(data, dict) else (result if isinstance(result, dict) else {})
+    access = data.get("access_token") or data.get("token") or data.get("ofbizToken")
+    refresh = data.get("refresh_token")
     if access:
-        return Command(goto="assistant", update={"response": {"authendicated": "True", "token": access, "raw": result}})
+        response = {"authendicated": "True", "raw": result}
+        if access:
+            response["accesstoken"] = access
+        if refresh:
+            response["refreshtoken"] = refresh
+        return Command(goto=END, update={"response": response})
     return Command(goto=END, update={"response": {"authendicated": "False", "raw": result}})
 
 
-async def validate_token(state: OfbizState) -> Command[Literal["assistant", "__end__"]]:
+async def validate_token(state: OfbizState) -> Command[Literal["__end__"]]:
     token = state.get("ofbiztoken") or ""
-    headers = {"ofbiztoken": token, "Authorization": token}
     try:
-        result = await ofbizserver_ofbiz_api_validateToken(headers)
+        result = await ofbizserver_ofbiz_api_validateToken(token)
     except Exception as exc:
         logger.exception("MCP validateToken failed: %s", exc)
         return Command(goto=END, update={"response": {"valid": False, "error": str(exc)}})
 
     valid = False
     if isinstance(result, dict):
-        # common shapes
+        if str(result.get("statusCode")) == "200":
+            valid = True
         if str(result.get("valid")).lower() == "true":
             valid = True
         if str(result.get("responseMessage")).lower() == "success":
@@ -180,14 +197,13 @@ async def validate_token(state: OfbizState) -> Command[Literal["assistant", "__e
         if result.get("userLoginId") or result.get("partyId"):
             valid = True
     if valid:
-        return Command(goto="assistant", update={"response": {"valid": True, "raw": result}})
+        return Command(goto=END, update={"response": {"valid": True, "raw": result}})
     return Command(goto=END, update={"response": {"valid": False, "raw": result}})
 
 
 async def refresh_token(state: OfbizState) -> Command[Literal["__end__"]]:
-    headers = {"ofbiztoken": state.get("ofbiztoken") or "", "refreshtoken": state.get("refreshtoken") or ""}
     try:
-        result = await ofbizserver_ofbiz_api_refresh(headers)
+        result = await ofbizserver_ofbiz_api_refresh(state.get("refreshtoken") or "")
     except Exception as exc:
         return Command(goto=END, update={"response": {"ok": False, "error": str(exc)}})
     return Command(goto=END, update={"response": result})

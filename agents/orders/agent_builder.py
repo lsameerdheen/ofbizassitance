@@ -1,6 +1,9 @@
 # agent_builder.py
 from __future__ import annotations
 
+import os
+import logging
+
 from contextlib import AsyncExitStack
 
 from langchain.embeddings import init_embeddings
@@ -42,7 +45,11 @@ class MemoryHandles:
             "distance": "cosine",                   # optional: cosine | dot | euclid | manhattan
         }
 
-        store_kwargs = {"index": index_cfg}
+        store_kwargs = {
+            "index": index_cfg,
+            "timeout": int(os.getenv("QDRANT_TIMEOUT", "60")),
+            "check_compatibility": False,
+        }
         if CONFIG.qdrant_api_key:
             store_kwargs["api_key"] = CONFIG.qdrant_api_key
 
@@ -53,7 +60,12 @@ class MemoryHandles:
                 **store_kwargs,
             )
         )
-        await self.ltm_store.setup()                    # creates collection + payload indexes
+        try:
+            await self.ltm_store.setup()
+        except Exception as exc:
+            logging.getLogger(__name__).warning(
+                "Qdrant store setup failed (continuing without index setup): %s", exc
+            )
 
         return self
 

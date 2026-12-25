@@ -1,6 +1,8 @@
 # agent_builder.py
 from __future__ import annotations
 
+import os
+
 from contextlib import AsyncExitStack
 
 from langchain.embeddings import init_embeddings
@@ -43,7 +45,11 @@ class MemoryHandles:
                 "distance": "cosine",                   # optional: cosine | dot | euclid | manhattan
             }
 
-            store_kwargs = {"index": index_cfg}
+            store_kwargs = {
+                "index": index_cfg,
+                "timeout": int(os.getenv("QDRANT_TIMEOUT", "60")),
+                "check_compatibility": False,
+            }
             if CONFIG.qdrant_api_key:
                 store_kwargs["api_key"] = CONFIG.qdrant_api_key
 
@@ -55,15 +61,12 @@ class MemoryHandles:
                 )
             )
             try:
-                await self.ltm_store.setup()                    # creates collection + payload indexes
+                await self.ltm_store.setup()
             except Exception as exc:
-                # Qdrant may be reachable but slow/incompatible for index setup
-                # (e.g. version mismatch/timeouts). Keep the store handle; memory
-                # operations degrade gracefully rather than blocking agent startup.
-                import logging
-                logging.getLogger(__name__).warning("Qdrant store setup failed (continuing without index setup): %s", exc)
+                logging.getLogger(__name__).warning(
+                    "Qdrant store setup failed (continuing without index setup): %s", exc
+                )
         except Exception as exc:
-            import logging
             logging.getLogger(__name__).warning("Qdrant store init failed (continuing without long-term store): %s", exc)
             self.ltm_store = None
 

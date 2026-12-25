@@ -336,10 +336,10 @@ async def ofbiz_refreshToken(state: OfbizState):
     async with _mcp_client() as client:
         refreshtoken = state.get("refreshtoken", "")
         await client.list_tools()
-        mcp_result = await client.call_tool("ofbizserver_ofbiz_api_refreshToken", {"refreshtoken": refreshtoken})
+        mcp_result = await client.call_tool("ofbizserver_ofbiz_api_refreshToken", {"ofbiztoken": refreshtoken})
         tool_output = mcp_result.content[0].text if mcp_result.content else "{Success}"
         response = json.loads(tool_output)
-        if not isinstance(response, (list, tuple)) or len(response) < 2 or response[1] != 200:
+        if not isinstance(response, dict) or response.get("statusCode") != 200:
             return {"response": {"authendicated": "False", "reason": "Authendication failed."}}
     return {"response": response}
 

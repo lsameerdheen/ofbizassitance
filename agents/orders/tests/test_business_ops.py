@@ -1,6 +1,7 @@
 """Live orders-domain business-operation tests over the MCP endpoint.
 
-Every OFBiz call goes through ``http://localhost:8088/mcp``; the agent never
+Every OFBiz call goes through the MCP server (default
+``http://127.0.0.1:8000/mcp``, override with ``MCP_SERVER_URL``); the agent never
 talks to the OFBiz REST API directly. These tests are skipped unless
 ``RUN_LIVE_MCP_TESTS=1`` and the MCP server is reachable.
 """
@@ -8,11 +9,12 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 
 import httpx
 import pytest
 
-MCP_URL = "http://127.0.0.1:8088/mcp"
+MCP_URL = os.environ.get("MCP_SERVER_URL", "http://127.0.0.1:8000/mcp")
 HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 
 

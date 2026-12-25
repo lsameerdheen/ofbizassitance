@@ -20,7 +20,7 @@ export async function loginWithMock(user = userEvent.setup()) {
   await user.click(screen.getByRole('button', { name: /start authendicated/i }))
 
   await waitFor(
-    () => expect(screen.getByText(/mock demo mode/i)).toBeInTheDocument(),
+    () => expect(screen.getAllByText(/mock demo mode/i).length).toBeGreaterThan(0),
     { timeout: 3000 },
   )
 

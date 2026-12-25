@@ -25,7 +25,8 @@ from orderskills import OrdersSkillMiddleware
 
 
 SUPER_MODEL =  ChatLiteLLM(
-    model="openai/lms-nvidia-nims",  # <--- Use the slash format required by LiteLLM
+    custom_llm_provider="openai",
+    model="lms-nvidia-nims",  # <--- Use the slash format required by LiteLLM
     api_base="http://localhost:4000/v1", # Your local liteLLM proxy URL
     api_key="sk-1234567890",
     temperature=0,
@@ -33,7 +34,7 @@ SUPER_MODEL =  ChatLiteLLM(
 )
 
 SIMPLE_MODEL= ChatLiteLLM (
-    model="openai/lms-gemma-4-12b",   # <--- Use the slash format required by LiteLLM
+    model="lms-gemma-4-12b",   # <--- Use the slash format required by LiteLLM
     api_base="http://localhost:4000", # Your local liteLLM proxy URL
     api_key="sk-1234567890",
     temperature=0

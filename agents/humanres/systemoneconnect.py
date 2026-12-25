@@ -21,7 +21,12 @@ def processRequest(state: str, questions: dict[str, Any]) -> dict[str, Any]:
         "Content-Type": "application/json",
         "Authorization": f"Bearer {SYSTEMONE_API_KEY}",
     }
-    response = requests.post(SYSTEMONE_API_URL, headers=headers, json=payload, timeout=30)
+    response = requests.post(
+        SYSTEMONE_API_URL,
+        headers=headers,
+        json=payload,
+        timeout=int(os.getenv("SYSTEMONE_TIMEOUT", "120")),
+    )
     response.raise_for_status()
     result = response.json()
     print("--- SYSTEMONE Decision Result ---")

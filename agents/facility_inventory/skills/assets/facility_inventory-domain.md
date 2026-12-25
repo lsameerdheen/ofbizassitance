@@ -27,6 +27,11 @@ description: Core documentation for the facility and inventory domain including 
 - **Termination**: Any state can move to `OUT_OF_SERVICE`.
 - **Quarantine**: Item moved to a hold status during variance detection.
 
+## Service Substitutions & Closure Markers
+- `createFacilityCalendar` writes the facility calendar row; calendar metadata is stored as `FACILITY_CALENDAR_*` attributes, never as a separate calendar delete.
+- `setInventoryItemStatus` writes an inventory item status row; terminal `INV_STTS_*` statuses are closed as rows and are not reopened in place.
+- `AUDIT_CLOSED` and `ARCHIVED` are attribute markers used by `close_facility_audit` and `archive_facility`; the underlying rows are not physically deleted.
+
 ## Guard Rails & Constraints
 - **TODO-REVIEW**: Rule R-FAC-001, 002, 003, 004, 005 are currently marked as TODO-REVIEW until further specification.
 - **No financial settlement**: This domain is for physical inventory and does not handle monetary transactions.

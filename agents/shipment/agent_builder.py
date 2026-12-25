@@ -1,6 +1,8 @@
 # agent_builder.py
 from __future__ import annotations
 
+import os
+
 import logging
 from contextlib import AsyncExitStack
 
@@ -48,12 +50,16 @@ class MemoryHandles:
                     api_key=CONFIG.qdrant_api_key,
                     collection_name=CONFIG.qdrant_collection,
                     index=index_cfg,
+                    timeout=int(os.getenv("QDRANT_TIMEOUT", "60")),
+                    check_compatibility=False,
                 )
             )
             try:
                 await self.ltm_store.setup()
             except Exception as exc:
-                logger.warning("Qdrant setup/index failed (continuing without LTM index): %s", exc)
+                logging.getLogger(__name__).warning(
+                    "Qdrant store setup failed (continuing without index setup): %s", exc
+                )
         except Exception as exc:
             logger.warning("Qdrant long-term store unavailable (continuing): %s", exc)
             self.ltm_store = None

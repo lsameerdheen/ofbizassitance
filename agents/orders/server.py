@@ -1,19 +1,29 @@
 import os
 from fastapi import FastAPI, HTTPException, Header, Body
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Annotated, Optional, Dict, Any
 from agentworkflow import app as wf_agents
 import uvicorn
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*", "http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class CommonHeaders(BaseModel):
-    ofbiztoken: str
-    refreshtoken: str
+    ofbiztoken: Optional[str] = None
+    refreshtoken: Optional[str] = None
+    Authorization: Optional[str] = None
 
 class Turn(BaseModel):
     message: str
     user_id: str
+    session_id: Optional[str] = None
 
 class OfbizState(BaseModel):
     question: str
@@ -30,6 +40,27 @@ class ResponseModel(BaseModel):
     domain: str
     message: str
 
+@app.post("/auth")
+async def auth(headers: Annotated[CommonHeaders, Header()]):
+    """Authenticate with an OFBiz Basic token and return access/refresh tokens."""
+    if not headers.Authorization:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    wf_input = OfbizState(
+        question="",
+        knowledge=os.getenv("KNOWLEDGE_CONTENT", "OFBiz Order Manager documentation content..."),
+        ofbiztoken=headers.Authorization,
+        refreshtoken="",
+        action_type="AUTHENTICATE",
+        user_id="",
+    )
+    wf_response = await wf_agents.ainvoke(wf_input)
+
+    response = wf_response.get("response") if isinstance(wf_response, dict) else None
+    if isinstance(response, dict) and response.get("authendicated") == "False":
+        raise HTTPException(status_code=401, detail="Invalid OFBiz token")
+    return wf_response
+
 @app.post("/route")
 async def route_request(request: Dict[str, Any]):
     """
@@ -43,6 +74,16 @@ async def route_request(request: Dict[str, Any]):
         return {"target": os.getenv("PURCHASEORDER_PORT", "http://localhost:8088")}
     else:
         raise HTTPException(status_code=404, detail=f"Unknown domain: {domain}")
+
+def _reply_from(wf_response: dict) -> dict:
+    """Normalise the workflow response into a UI-friendly reply payload."""
+    result = wf_response.get("response") or {}
+    if isinstance(result, dict):
+        text = result.get("user_message") or result.get("reply") or result.get("message")
+        if text:
+            return {"reply": text, "result": result}
+    return {"reply": result, "result": result}
+
 
 @app.post("/chat")
 async def chat(
@@ -66,11 +107,7 @@ async def chat(
 
     wf_response = await wf_agents.ainvoke(wf_input)
 
-    return ResponseModel(
-        target=os.getenv("AGENT_PORT", "http://localhost:8089"),
-        domain="orders",
-        message=wf_response["response"]["user_message"]
-    )
+    return _reply_from(wf_response)
 
 @app.post("/refresh")
 async def refresh_token(
@@ -94,12 +131,9 @@ async def refresh_token(
 
     wf_response = await wf_agents.ainvoke(wf_input)
 
-    return ResponseModel(
-        target=os.getenv("AGENT_PORT", "http://localhost:8089"),
-        domain="orders",
-        message=wf_response["response"]["user_message"]
-    )
+    return wf_response
 
+@app.get("/healthz")
 @app.post("/healthz")
 async def healthz():
     """

@@ -1,4 +1,6 @@
 ---
+name: facility_inventory_domain
+description: OFBiz facility and inventory skills covering facility, stock, stocktake, and closure operations.
 skill_id: SKILL
 domain: facility_inventory
 clause: All

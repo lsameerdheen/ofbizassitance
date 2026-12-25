@@ -92,5 +92,6 @@ def test_orders_deepeval():
         except AssertionError as exc:
             failures.append(f"{case.name}: {exc}")
             print(f"[FAIL] {case.name}: {exc}")
+            print(f"[OUTPUT] {output[:600]}")
 
     assert not failures, "; ".join(failures)

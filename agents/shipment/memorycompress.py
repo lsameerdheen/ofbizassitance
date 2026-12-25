@@ -44,7 +44,8 @@ MAX_TURNS_KEPT    = 8
 REDIS_TTL_SECONDS = int(os.getenv("OFBIZ_MEMORY_TTL", "604800"))   # 7 days
 
 SIMPLE_MODEL = ChatLiteLLM(
-    model="openai/lms-gemma-4-12b",
+    custom_llm_provider="openai",
+    model="lms-gemma-4-12b",
     api_base="http://localhost:4000",
     api_key="sk-1234567890",
     temperature=0,

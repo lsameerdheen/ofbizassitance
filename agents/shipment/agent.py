@@ -27,7 +27,8 @@ _MISSING_FIELD_LABELS = {
 }
 
 SUPER_MODEL = ChatLiteLLM(
-    model="openai/nvidia-nims",
+    custom_llm_provider="openai",
+    model="lms-nvidia-nims",
     api_base="http://localhost:4000/v1",
     api_key="sk-1234567890",
     temperature=0,
@@ -35,7 +36,8 @@ SUPER_MODEL = ChatLiteLLM(
 )
 
 SIMPLE_MODEL = ChatLiteLLM(
-    model="openai/lms-gemma-4-12b",
+    custom_llm_provider="openai",
+    model="lms-gemma-4-12b",
     api_base="http://localhost:4000",
     api_key="sk-1234567890",
     temperature=0,

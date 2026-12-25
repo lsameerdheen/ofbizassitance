@@ -1,4 +1,6 @@
 
+import os
+
 from fastmcp import FastMCP
 from .servers import knowledge
 from fastmcp.server import create_proxy
@@ -47,4 +49,8 @@ mcp.mount(workeffort_mcp, namespace="workeffort")
 #DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", host="0.0.0.0", port=8088)
+    # The server module (src/apiserver/server.py) exposes 8000 by default.
+    # Honour PORT/MCP_PORT so the container and host use the same port.
+    host = os.environ.get("MCP_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT") or os.environ.get("MCP_PORT") or "8000")
+    mcp.run(transport="streamable-http", host=host, port=port)

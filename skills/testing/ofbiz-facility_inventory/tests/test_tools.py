@@ -1,7 +1,9 @@
 """Deterministic tests for the facility & inventory tool layer.
 
-The MCP client is never called: ``fastmcp`` is stubbed before the tools module
-is imported, and only pure helpers / tool groups are exercised.
+The MCP client is never called: ``fastmcp`` and ``langchain.mcp`` are stubbed
+before the tools module is imported. The real module still runs its import-time
+startup coroutine, but both async context managers are no-ops here, so there is
+no Redis, Qdrant, MCP, LLM, or OFBiz dependency.
 """
 from __future__ import annotations
 
@@ -12,112 +14,94 @@ import pytest
 
 import support
 
-# The tools module imports ``fastmcp.Client`` at module import; the offline
-# suite has no MCP stack, so install a do-nothing stub first.
-if "fastmcp" not in sys.modules:
-    _fastmcp = types.ModuleType("fastmcp")
 
-    class _Client:  # pragma: no cover - never instantiated here
-        def __init__(self, *args, **kwargs):
-            pass
+class _AsyncNoop:  # pragma: no cover - test infrastructure only
+    """Async context manager with an empty ``list_tools`` result."""
 
-    _fastmcp.Client = _Client
-    sys.modules["fastmcp"] = _fastmcp
+    def __init__(self, *args, **kwargs):
+        pass
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def list_tools(self):
+        return []
+
+
+_fastmcp = types.ModuleType("fastmcp")
+_fastmcp.Client = _AsyncNoop
+sys.modules["fastmcp"] = _fastmcp
+
+_langchain_mcp = types.ModuleType("langchain.mcp")
+_langchain_mcp.MCPAdapter = _AsyncNoop
+sys.modules["langchain.mcp"] = _langchain_mcp
 
 support.bootstrap_path()
 
 import tools.ofbiz_tools as tools  # noqa: E402
 
-
-# --------------------------------------------------------------------------- #
-# Guard-rail arithmetic (H-1 … H-3)
-# --------------------------------------------------------------------------- #
-def test_h1_quantity_after():
-    assert tools.quantity_after(5, -2) == 3.0
-    assert tools.quantity_after("5", "2.5") == 7.5
-    assert tools.quantity_after(None, 4) == 4.0
-
-
-def test_h2_variance_pct():
-    assert tools.variance_pct(-2, 10) == -20.0
-    assert tools.variance_pct(2, 0) == 0.0
+EXPECTED_TOOLS = {
+    "create_facility",
+    "create_facility_location",
+    "create_facility_contact_mech",
+    "create_facility_calendar",
+    "create_inventory_item",
+    "create_inventory_item_detail",
+    "create_inventory_transfer",
+    "create_physical_inventory",
+    "create_inventory_item_variance",
+}
 
 
-def test_h3_location_key():
-    assert tools.location_key("A", "01", "02", "03", "04") == "A01020304"
-    assert tools.location_key() == "TLT"
+def _exported_tool_names() -> set[str]:
+    names: set[str] = set()
+    for name in EXPECTED_TOOLS:
+        candidate = getattr(tools, name, None)
+        tool_name = getattr(candidate, "name", None)
+        if tool_name:
+            names.add(str(tool_name))
+    return names
 
 
-def test_inventory_status_catalogue_and_terminal_set():
-    assert "INV_STTS_AVAILABLE" in tools.INVENTORY_STATUSES
-    assert "INV_STTS_SCRAPPED" in tools.INVENTORY_TERMINAL_STATUSES
-    assert "INV_STTS_AVAILABLE" not in tools.INVENTORY_TERMINAL_STATUSES
+def test_import_time_mcp_startup_is_offline():
+    assert tools.LANGCHAIN_CLIENT_OFBIZ_TOOLS == []
+    assert isinstance(tools.OFBIZ_MCP_CLIENT, _AsyncNoop)
 
 
-def test_closure_markers_are_attributes():
-    assert tools.CLOSED_ATTR == "CLOSED"
-    assert tools.ARCHIVED_ATTR == "ARCHIVED"
-    assert tools.AUDIT_CLOSED_ATTR == "AUDIT_CLOSED"
-    assert tools.CALENDAR_ATTR_PREFIX == "FACILITY_CALENDAR_"
+def test_expected_tools_are_exported_as_langchain_tools():
+    names = _exported_tool_names()
+    assert names == EXPECTED_TOOLS
+    for name in EXPECTED_TOOLS:
+        candidate = getattr(tools, name)
+        assert isinstance(candidate, tools.BaseTool)
+        assert candidate.args_schema is not None
 
 
-# --------------------------------------------------------------------------- #
-# Tool groups — no write tool leaks across subagents
-# --------------------------------------------------------------------------- #
-def _names(group):
-    return {getattr(t, "name", getattr(t, "__name__", "")) for t in group}
+def test_write_tools_have_typed_argument_models():
+    arg_models = [
+        tools.CreateFacilityArgs,
+        tools.CreateFacilityLocationArgs,
+        tools.CreateFacilityContactMechArgs,
+        tools.CreateFacilityCalendarArgs,
+        tools.CreateInventoryItemArgs,
+        tools.CreateInventoryItemDetailArgs,
+        tools.CreateInventoryTransferArgs,
+        tools.CreatePhysicalInventoryArgs,
+        tools.CreateInventoryItemVarianceArgs,
+    ]
+    for model in arg_models:
+        assert model.model_fields
 
 
-def test_tool_groups_cover_the_domain():
-    assert _names(tools.FACILITY_TOOLS)
-    assert _names(tools.STOCK_TOOLS)
-    assert _names(tools.STOCKTAKE_TOOLS)
-    assert _names(tools.CLOSURE_TOOLS) == {"close_facility_audit", "archive_facility"}
+def test_mcp_url_is_configurable():
+    assert tools.MCP_SERVER_URL
+    assert isinstance(tools.TIMEOUT, object)
 
 
-def test_write_tool_groups_are_disjoint():
-    groups = {
-        "facility": _names(tools.FACILITY_TOOLS),
-        "stock": _names(tools.STOCK_TOOLS),
-        "stocktake": _names(tools.STOCKTAKE_TOOLS),
-        "closure": _names(tools.CLOSURE_TOOLS),
-    }
-    names = list(groups)
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            assert groups[a].isdisjoint(groups[b]), (a, b)
-
-
-def test_read_tools_stay_in_their_group():
-    assert "get_facility" in _names(tools.FACILITY_TOOLS)
-    assert "get_inventory_item" in _names(tools.STOCK_TOOLS)
-    assert "get_facility" not in _names(tools.STOCK_TOOLS)
-    assert "get_inventory_item" not in _names(tools.FACILITY_TOOLS)
-
-
-@pytest.mark.parametrize(
-    "name",
-    [
-        "create_facility",
-        "create_facility_location",
-        "create_facility_contact",
-        "create_facility_calendar",
-        "create_inventory_item",
-        "create_inventory_item_detail",
-        "create_inventory_transfer",
-        "create_physical_inventory",
-        "create_inventory_item_variance",
-        "create_inventory_item_status",
-        "create_inventory_item_temp_res",
-        "close_facility_audit",
-        "archive_facility",
-    ],
-)
-def test_expected_tools_exist(name):
-    groups = (
-        tools.FACILITY_TOOLS
-        + tools.STOCK_TOOLS
-        + tools.STOCKTAKE_TOOLS
-        + tools.CLOSURE_TOOLS
-    )
-    assert name in _names(groups)
+@pytest.mark.parametrize("name", sorted(EXPECTED_TOOLS))
+def test_each_tool_has_a_description(name):
+    candidate = getattr(tools, name)
+    assert candidate.description

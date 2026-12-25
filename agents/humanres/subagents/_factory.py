@@ -21,7 +21,8 @@ from humanresskills import HumanresSkillMiddleware
 
 
 SUPER_MODEL = ChatLiteLLM(
-    model="openai/nvidia-nims",  # <--- Use the slash format required by LiteLLM
+    custom_llm_provider="openai",
+    model="lms-nvidia-nims",  # <--- Use the slash format required by LiteLLM
     api_base="http://localhost:4000/v1",
     api_key="sk-1234567890",
     temperature=0,
@@ -29,7 +30,8 @@ SUPER_MODEL = ChatLiteLLM(
 )
 
 SIMPLE_MODEL = ChatLiteLLM(
-    model="openai/lms-gemma-4-12b",  # <--- Use the slash format required by LiteLLM
+    custom_llm_provider="openai",
+    model="lms-gemma-4-12b",  # <--- Use the slash format required by LiteLLM
     api_base="http://localhost:4000",
     api_key="sk-1234567890",
     temperature=0,

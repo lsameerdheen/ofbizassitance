@@ -269,7 +269,7 @@ def  ofbiz_api_refreshToken(ofbiztoken: str) -> Any:
   headers = {
       "Content-Type": "application/json",
       "accept": "application/json",
-      "Validate-Token":ofbiztoken # Assuming the token is passed in the payload,
+      "Refresh-Token":ofbiztoken
   }
   response = requests.post(url, headers=headers, verify=False)
   print(f"OFBiz API response status: {response.status_code}, body: {response.text}")

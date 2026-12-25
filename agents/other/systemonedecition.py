@@ -575,11 +575,12 @@ def decide(user_text: str, memory_digest: str = "") -> RouteDecision:
     if action in _CLOSURE_TOOL:
         plan = closure_plan(action, user_text)
         if plan.get("needs_target"):
+            missing_fields = [
+                "has_entity_name" if name == "entity_name" else "has_record_id"
+                for name in plan["missing"]
+            ]
             return RouteDecision(
-                route="clarify", missing_fields=[
-                    "has_entity_name" if "entity_name" in plan["missing"]
-                    else "has_record_id"
-                ],
+                route="clarify", missing_fields=missing_fields,
                 confidence=domain_conf, domain=domain, action=action, raw=result,
             )
 
