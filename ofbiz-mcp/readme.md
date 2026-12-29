@@ -26,8 +26,15 @@ uvicorn src.apiserver.server:app --host 127.0.0.1 --port 8000
 - Health: `GET http://127.0.0.1:8000/health`
 - Domains: `http://127.0.0.1:8000/mcp/<domain>` (e.g. `/mcp/order`)
 
-Set `OFBIZ_BASE_URL` plus either `OFBIZ_USERNAME` / `OFBIZ_PASSWORD` or
-`OFBIZ_TOKEN`. See `src/apiserver/.env.example` for every variable.
+Connection mode is controlled by `OFBIZ_MODE`:
+
+- `local` (default): retains the existing `https://localhost:8443` defaults.
+- `remote`: requires `OFBIZ_BASE_URL` (fails fast at startup if missing) and
+  reads credentials from `OFBIZ_USER` (or `OFBIZ_USERNAME`) / `OFBIZ_PASSWORD`,
+  or `OFBIZ_TOKEN`. Remote mode defaults `OFBIZ_TOKEN_PATH` to
+  `/rest/auth/api/token`.
+
+See `src/apiserver/.env.example` for every variable.
 
 ## Regenerate tools
 

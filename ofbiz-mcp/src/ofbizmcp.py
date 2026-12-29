@@ -1,6 +1,11 @@
 
 import os
 
+import uvicorn
+from starlette.applications import Starlette
+from starlette.responses import JSONResponse
+from starlette.routing import Mount, Route
+
 from fastmcp import FastMCP
 from .servers import knowledge
 from fastmcp.server import create_proxy
@@ -48,9 +53,22 @@ mcp.mount(workeffort_mcp, namespace="workeffort")
 #DATA_DIR = Path("./data/extracted_files")
 #DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+def _healthz(request):
+    return JSONResponse({
+        "status": "ok",
+        "service": "ofbiz-mcp",
+        "ofbiz_mode": os.getenv("OFBIZ_MODE", "local"),
+    })
+
+
+mcp_http_app = mcp.http_app(path="/mcp")
+app = Starlette(
+    routes=[Route("/healthz", _healthz), Mount("/", app=mcp_http_app)],
+    lifespan=mcp_http_app.lifespan,
+)
+
 if __name__ == "__main__":
-    # The server module (src/apiserver/server.py) exposes 8000 by default.
     # Honour PORT/MCP_PORT so the container and host use the same port.
     host = os.environ.get("MCP_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT") or os.environ.get("MCP_PORT") or "8000")
-    mcp.run(transport="streamable-http", host=host, port=port)
+    uvicorn.run(app, host=host, port=port)

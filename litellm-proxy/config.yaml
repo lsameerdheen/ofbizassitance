@@ -1,0 +1,7 @@
+model_list:
+  - model_name: lms-nvidia-nims
+    litellm_params:
+      model: openai/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      api_base: https://integrate.api.nvidia.com/v1
+      api_key: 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
+      timeout: 3600

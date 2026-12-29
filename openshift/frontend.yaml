@@ -1,0 +1,139 @@
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-frontend
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: ofbiz-agent-frontend/Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-frontend:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-frontend
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-frontend
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-frontend
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-frontend
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5173
+              protocol: TCP
+          env:
+            - name: AGENT_URL_TEMPLATE
+              value: 'https://ofbiz-agent-{domain-slug}-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: MCP_SERVER_URL
+              value: 'https://ofbiz-mcp-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com/mcp'
+            - name: KNOWLEDGE_MCP_URL
+              value: 'https://ofbiz-knowledge-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: LITELLM_PROXY_URL
+              value: 'https://litellm-proxy-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: LITELLM_MODEL
+              value: 'lms-nvidia-nims'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 5173
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5173
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5173
+            initialDelaySeconds: 70
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-frontend
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-frontend
+spec:
+  selector:
+    app: ofbiz-agent-frontend
+  ports:
+    - name: http
+      port: 5173
+      targetPort: 5173
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-frontend
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-frontend-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-frontend
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

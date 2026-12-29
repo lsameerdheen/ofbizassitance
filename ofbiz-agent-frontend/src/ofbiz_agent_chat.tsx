@@ -91,9 +91,24 @@ const QUICK_PROMPTS_BY_DOMAIN = {
   ],
 };
 
-function endpointsFor(domain) {
+// Runtime config is injected by the container entrypoint as /config.js.
+// In local dev (no /config.js) the defaults preserve the original localhost ports.
+const RUNTIME_CONFIG = typeof window !== 'undefined' ? (window.__OFBIZ_CONFIG__ || {}) : {};
+
+function agentBaseFor(domain) {
+  const override = RUNTIME_CONFIG.agents?.[domain];
+  if (override) return String(override).replace(/\/+$/, '');
+  const template = RUNTIME_CONFIG.agentUrlTemplate || 'http://localhost:{port}';
   const port = AGENT_DOMAINS[domain]?.port ?? 8089;
-  const base = `http://localhost:${port}`;
+  return String(template)
+    .replaceAll('{port}', String(port))
+    .replaceAll('{domain-slug}', domain.replaceAll('_', '-'))
+    .replaceAll('{domain}', domain)
+    .replace(/\/+$/, '');
+}
+
+function endpointsFor(domain) {
+  const base = agentBaseFor(domain);
   return { auth: `${base}/auth`, refresh: `${base}/refresh`, chat: `${base}/chat` };
 }
 
@@ -291,6 +306,15 @@ export default function ChatApp() {
                 <input type="checkbox" checked={useMock} onChange={(e) => setUseMock(e.target.checked)} />
                 Use Interactive Mock Mode
               </label>
+              {(RUNTIME_CONFIG.mcpServerUrl || RUNTIME_CONFIG.knowledgeMcpUrl || RUNTIME_CONFIG.litellmProxyUrl) && (
+                <div className="rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs text-slate-400 space-y-1">
+                  <div className="text-slate-300 font-medium mb-1">Deployed Services</div>
+                  {RUNTIME_CONFIG.mcpServerUrl && <div>MCP Server: <span className="text-slate-200">{RUNTIME_CONFIG.mcpServerUrl}</span></div>}
+                  {RUNTIME_CONFIG.knowledgeMcpUrl && <div>Knowledge MCP: <span className="text-slate-200">{RUNTIME_CONFIG.knowledgeMcpUrl}</span></div>}
+                  {RUNTIME_CONFIG.litellmProxyUrl && <div>LiteLLM Proxy: <span className="text-slate-200">{RUNTIME_CONFIG.litellmProxyUrl}</span></div>}
+                  {RUNTIME_CONFIG.litellmModel && <div>Super Agent Model: <span className="text-slate-200">{RUNTIME_CONFIG.litellmModel}</span></div>}
+                </div>
+              )}
               <div className="flex justify-end"><button type="button" onClick={() => setConfigOpen(false)} className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500">Done</button></div>
             </div>
           </div>

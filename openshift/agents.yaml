@@ -1,0 +1,2352 @@
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-orders
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/orders/Dockerfile_order
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-orders:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-orders
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-orders
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-orders
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-orders
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-orders
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-orders:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8089
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8089'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8089
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8089
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8089
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-orders
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-orders
+spec:
+  selector:
+    app: ofbiz-agent-orders
+  ports:
+    - name: http
+      port: 8089
+      targetPort: 8089
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-orders
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-orders-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-orders
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-accounting
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/accounting/Dockerfile_accounting
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-accounting:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-accounting
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-accounting
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-accounting
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-accounting
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-accounting
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-accounting:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8091
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8091'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8091
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8091
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8091
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-accounting
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-accounting
+spec:
+  selector:
+    app: ofbiz-agent-accounting
+  ports:
+    - name: http
+      port: 8091
+      targetPort: 8091
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-accounting
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-accounting-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-accounting
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-shipment
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/shipment/Dockerfile_shipment
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-shipment:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-shipment
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-shipment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-shipment
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-shipment
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-shipment
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-shipment:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8092
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8092'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8092
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8092
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8092
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-shipment
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-shipment
+spec:
+  selector:
+    app: ofbiz-agent-shipment
+  ports:
+    - name: http
+      port: 8092
+      targetPort: 8092
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-shipment
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-shipment-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-shipment
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-facility-inventory
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/facility_inventory/Dockerfile_facility_inventory
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-facility-inventory:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-facility-inventory
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-facility-inventory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-facility-inventory
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-facility-inventory
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-facility-inventory
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-facility-inventory:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8093
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8093'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8093
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8093
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8093
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-facility-inventory
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-facility-inventory
+spec:
+  selector:
+    app: ofbiz-agent-facility-inventory
+  ports:
+    - name: http
+      port: 8093
+      targetPort: 8093
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-facility-inventory
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-facility-inventory-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-facility-inventory
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-party
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/party/Dockerfile_party
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-party:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-party
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-party
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-party
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-party
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-party
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-party:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8094
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8094'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8094
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8094
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8094
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-party
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-party
+spec:
+  selector:
+    app: ofbiz-agent-party
+  ports:
+    - name: http
+      port: 8094
+      targetPort: 8094
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-party
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-party-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-party
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-product
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/product/Dockerfile_product
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-product:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-product
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-product
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-product
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-product
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-product
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-product:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8095
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8095'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8095
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8095
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8095
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-product
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-product
+spec:
+  selector:
+    app: ofbiz-agent-product
+  ports:
+    - name: http
+      port: 8095
+      targetPort: 8095
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-product
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-product-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-product
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-marketing
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/marketing/Dockerfile_marketing
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-marketing:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-marketing
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-marketing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-marketing
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-marketing
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-marketing
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-marketing:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8096
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8096'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8096
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8096
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8096
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-marketing
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-marketing
+spec:
+  selector:
+    app: ofbiz-agent-marketing
+  ports:
+    - name: http
+      port: 8096
+      targetPort: 8096
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-marketing
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-marketing-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-marketing
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-humanres
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/humanres/Dockerfile_humanres
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-humanres:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-humanres
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-humanres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-humanres
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-humanres
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-humanres
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-humanres:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8097
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8097'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8097
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8097
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8097
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-humanres
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-humanres
+spec:
+  selector:
+    app: ofbiz-agent-humanres
+  ports:
+    - name: http
+      port: 8097
+      targetPort: 8097
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-humanres
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-humanres-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-humanres
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-content
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/content/Dockerfile_content
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-content:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-content
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-content
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-content
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-content
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-content
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-content:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8098
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8098'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8098
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8098
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8098
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-content
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-content
+spec:
+  selector:
+    app: ofbiz-agent-content
+  ports:
+    - name: http
+      port: 8098
+      targetPort: 8098
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-content
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-content-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-content
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-security
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/security/Dockerfile_security
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-security:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-security
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-security
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-security
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-security
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-security
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-security:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8099
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8099'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8099
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8099
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8099
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-security
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-security
+spec:
+  selector:
+    app: ofbiz-agent-security
+  ports:
+    - name: http
+      port: 8099
+      targetPort: 8099
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-security
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-security-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-security
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-other
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/other/Dockerfile_other
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-other:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-other
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-other
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-other
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-other
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-other
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-other:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8100
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8100'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8100
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8100
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8100
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-other
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-other
+spec:
+  selector:
+    app: ofbiz-agent-other
+  ports:
+    - name: http
+      port: 8100
+      targetPort: 8100
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-other
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-other-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-other
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-workeffort
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/workeffort/Dockerfile_workeffort
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-workeffort:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-workeffort
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-workeffort
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-workeffort
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-workeffort
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-workeffort
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-workeffort:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8101
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8101'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8101
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8101
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8101
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-workeffort
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-workeffort
+spec:
+  selector:
+    app: ofbiz-agent-workeffort
+  ports:
+    - name: http
+      port: 8101
+      targetPort: 8101
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-workeffort
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-workeffort-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-workeffort
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-agent-purchaseorder
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: agents/purchaseorder/Dockerfile_purchaseorder
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-agent-purchaseorder:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-agent-purchaseorder
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-purchaseorder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-agent-purchaseorder
+  template:
+    metadata:
+      labels:
+        app: ofbiz-agent-purchaseorder
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-agent-purchaseorder
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-agent-purchaseorder:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: PORT
+              value: '8090'
+            - name: REDIS_URL
+              value: 'redis://ofbiz-redis:6379/0'
+            - name: QDRANT_URL
+              value: 'http://ofbiz-qdrant:6333'
+            - name: QDRANT_COLLECTION
+              value: 'ofbiz_docker_memories'
+            - name: QDRANT_TIMEOUT
+              value: '60'
+            - name: EMBEDDING_MODEL
+              value: 'openai:text-embedding-3-small'
+            - name: EMBEDDING_DIMS
+              value: '1536'
+            - name: AGENT_MODEL
+              value: 'anthropic:claude-sonnet-5'
+            - name: AGENT_POOL_SIZE
+              value: '1'
+            - name: MCP_BASE_URL
+              value: 'http://ofbiz-mcp:8000'
+            - name: MCP_SERVER_URL
+              value: 'http://ofbiz-mcp:8000/mcp'
+            - name: MCP_TIMEOUT
+              value: '60'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_API_URL
+              value: 'http://system-one-llama:9931/v1/systemone'
+            - name: SYSTEMONE_API_KEY
+              value: 'sk-1234567890'
+            - name: SYSTEMONE_MODEL
+              value: 'laya'
+            - name: SYSTEMONE_TIMEOUT
+              value: '120'
+            - name: OPENAI_API_BASE
+              value: 'http://litellm-proxy:4000/v1'
+            - name: OPENAI_BASE_URL
+              value: 'http://litellm-proxy:4000/v1'
+            - name: ANTHROPIC_API_KEY
+              value: 'sk-1234567890'
+            - name: LOG_LEVEL
+              value: 'INFO'
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8090
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8090
+            initialDelaySeconds: 150
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-agent-purchaseorder
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-agent-purchaseorder
+spec:
+  selector:
+    app: ofbiz-agent-purchaseorder
+  ports:
+    - name: http
+      port: 8090
+      targetPort: 8090
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-agent-purchaseorder
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-agent-purchaseorder-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-agent-purchaseorder
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

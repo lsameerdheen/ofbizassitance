@@ -1,0 +1,285 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-redis
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-redis
+  template:
+    metadata:
+      labels:
+        app: ofbiz-redis
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-redis
+          image: redis/redis-stack-server:7.2.0-v6
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 6379
+              protocol: TCP
+          env:
+
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 1Gi
+          startupProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 20
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-redis
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-redis
+spec:
+  selector:
+    app: ofbiz-redis
+  ports:
+    - name: http
+      port: 6379
+      targetPort: 6379
+      protocol: TCP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-qdrant
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-qdrant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-qdrant
+  template:
+    metadata:
+      labels:
+        app: ofbiz-qdrant
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-qdrant
+          image: qdrant/qdrant:v1.16.0
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 6333
+              protocol: TCP
+          env:
+            - name: QDRANT__SERVICE__HTTP_PORT
+              value: '6333'
+            - name: QDRANT__STORAGE__STORAGE_PATH
+              value: '/tmp/qdrant/storage'
+            - name: QDRANT__STORAGE__SNAPSHOTS_PATH
+              value: '/tmp/qdrant/snapshots'
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 6333
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 6333
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 6333
+            initialDelaySeconds: 70
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-qdrant
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-qdrant
+spec:
+  selector:
+    app: ofbiz-qdrant
+  ports:
+    - name: http
+      port: 6333
+      targetPort: 6333
+      protocol: TCP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-knowledge
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-knowledge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-knowledge
+  template:
+    metadata:
+      labels:
+        app: ofbiz-knowledge
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-knowledge
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-knowledge:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8086
+              protocol: TCP
+          env:
+
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8086
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8086
+            initialDelaySeconds: 5
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8086
+            initialDelaySeconds: 65
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-knowledge
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-knowledge
+spec:
+  selector:
+    app: ofbiz-knowledge
+  ports:
+    - name: http
+      port: 8086
+      targetPort: 8086
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-knowledge
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-knowledge-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-knowledge
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+
+---
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-knowledge
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: docker/ofbiz-knowledge/Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-knowledge:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2

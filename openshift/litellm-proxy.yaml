@@ -1,0 +1,136 @@
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: litellm-proxy
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: litellm-proxy/Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: litellm-proxy:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm-proxy
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: litellm-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: litellm-proxy
+  template:
+    metadata:
+      labels:
+        app: litellm-proxy
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: litellm-proxy
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/litellm-proxy:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 4000
+              protocol: TCP
+          env:
+            - name: LITELLM_CONFIG
+              value: '/app/config.yaml'
+            - name: LITELLM_LOG
+              value: 'INFO'
+            - name: LITELLM_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-proxy-secret
+                  key: LITELLM_MASTER_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /health/liveliness
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health/liveliness
+              port: 4000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/liveliness
+              port: 4000
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: litellm-proxy
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: litellm-proxy
+spec:
+  selector:
+    app: litellm-proxy
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: litellm-proxy
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: litellm-proxy-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: litellm-proxy
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

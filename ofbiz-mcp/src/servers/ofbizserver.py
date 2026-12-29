@@ -25,6 +25,7 @@ from fastmcp.server.providers.proxy import ProxyClient, ProxyProvider
 from ..security.jwtmanager import  EnterpriseJWTTokenManager,TokenExpiredError,InvalidTokenError
 
 from ..security.authendicate import Authendicate
+from ..apiserver.ofbiz_mcp.config import load_config
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
@@ -71,14 +72,15 @@ token_manager = EnterpriseJWTTokenManager(
     #redis_client=redis_conn  # Used for token blacklisting/revocation
 )
 
-OFBIZ_BASE_URL = os.getenv("OFBIZ_BASE_URL", "https://localhost:8443").rstrip("/")
+_OFBIZ_CFG = load_config()
+OFBIZ_BASE_URL = _OFBIZ_CFG.base_url
 # ofbizserver paths are relative to the REST root (/auth/..., /api/...),
 # while client.py and .env.example keep /rest inside OFBIZ_*_PATH. Normalize
 # both conventions to a single base that ends in /rest.
 if not OFBIZ_BASE_URL.endswith("/rest"):
     OFBIZ_BASE_URL += "/rest"
-OFBIZ_API_KEY = os.getenv("OFBIZ_API_KEY", "")
-POSTGRES_DSN = os.getenv("POSTGRES_DSN", "postgresql://ofbiz:ofbiz@localhost:5432/ofbiz")
+OFBIZ_API_KEY = _OFBIZ_CFG.api_key
+POSTGRES_DSN = _OFBIZ_CFG.postgres_dsn
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")

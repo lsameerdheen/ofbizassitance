@@ -1,0 +1,166 @@
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ofbiz-mcp
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: ofbiz-mcp/Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ofbiz-mcp:latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-mcp
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-mcp
+  template:
+    metadata:
+      labels:
+        app: ofbiz-mcp
+        app.kubernetes.io/part-of: ofbizassistance
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ofbiz-mcp
+          image: image-registry.openshift-image-registry.svc:5000/ameerdeen-dev/ofbiz-mcp:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: MCP_HOST
+              value: '0.0.0.0'
+            - name: MCP_PORT
+              value: '8000'
+            - name: PORT
+              value: '8000'
+            - name: OFBIZ_MODE
+              value: 'remote'
+            - name: OFBIZ_BASE_URL
+              value: 'https://ofbiz-https-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_TOKEN_PATH
+              value: '/rest/auth/api/token'
+            - name: OFBIZ_EXECUTE_PATH
+              value: '/rest/api/execute'
+            - name: OFBIZ_VERIFY_SSL
+              value: 'false'
+            - name: OFBIZ_TIMEOUT
+              value: '60'
+            - name: OKF_ROOT
+              value: '/app/ofbiz-knowledge'
+            - name: OKF_DUCKDB
+              value: '/tmp/ofbiz-okf.duckdb'
+            - name: MCP_ALLOWED_HOSTS
+              value: 'ofbiz-mcp,ofbiz-mcp:8000,ofbiz-mcp-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com'
+            - name: OFBIZ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: ofbiz-mcp-secret
+                  key: OFBIZ_USER
+            - name: OFBIZ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: ofbiz-mcp-secret
+                  key: OFBIZ_USER
+            - name: OFBIZ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ofbiz-mcp-secret
+                  key: OFBIZ_PASSWORD
+          resources:
+            requests:
+              cpu: 10m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 45
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 105
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ofbiz-mcp
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+    app: ofbiz-mcp
+spec:
+  selector:
+    app: ofbiz-mcp
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ofbiz-mcp
+  namespace: ameerdeen-dev
+  labels:
+    app.kubernetes.io/part-of: ofbizassistance
+spec:
+  host: ofbiz-mcp-ameerdeen-dev.apps.rm3.7wse.p1.openshiftapps.com
+  to:
+    kind: Service
+    name: ofbiz-mcp
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

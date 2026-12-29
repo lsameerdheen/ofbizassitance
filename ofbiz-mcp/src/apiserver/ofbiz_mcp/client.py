@@ -9,34 +9,38 @@ from typing import Any, Mapping
 
 import httpx
 
+from .config import load_config
 from .app import ToolError
 
 DISPATCHER = "executeAnyOfbizService"
 
 
-def _env(name: str, default: str = "") -> str:
-    return os.environ.get(name, "").strip() or default
-
-
 class OFBizClient:
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
-        self.base_url = _env("OFBIZ_BASE_URL", "https://localhost:8443").rstrip("/")
-        self.token_path = _env("OFBIZ_TOKEN_PATH", "/rest/auth/token")
-        self.execute_path = _env("OFBIZ_EXECUTE_PATH", f"/rest/services/{DISPATCHER}")
-        self.username = _env("OFBIZ_USERNAME")
-        self.password = os.environ.get("OFBIZ_PASSWORD", "")
-        self.static_token = _env("OFBIZ_TOKEN")
-        self.timeout = float(_env("OFBIZ_TIMEOUT", "60"))
+        cfg = load_config()
+        self.mode = cfg.mode
+        self.base_url = cfg.base_url
+        self.token_path = cfg.token_path
+        self.execute_path = cfg.execute_path
+        self.username = cfg.username
+        self.password = cfg.password
+        self.static_token = cfg.token
+        self.timeout = cfg.timeout
+        self._verify_ssl = cfg.verify_ssl
+        self._ca_bundle = cfg.ca_bundle
         self._transport = transport
         self._http: httpx.AsyncClient | None = None
         self._token: str | None = self.static_token or None
         self._token_lock = asyncio.Lock()
 
     def _verify(self) -> ssl.SSLContext | bool:
-        if _env("OFBIZ_VERIFY_SSL", "true").lower() in ("false", "0", "no"):
-            return False  # local development only
-        ca_bundle = _env("OFBIZ_CA_BUNDLE")
-        return ssl.create_default_context(cafile=ca_bundle) if ca_bundle else True
+        if not self._verify_ssl:
+            return False  # local development or self-signed certs
+        return (
+            ssl.create_default_context(cafile=self._ca_bundle)
+            if self._ca_bundle
+            else True
+        )
 
     @property
     def http(self) -> httpx.AsyncClient:
@@ -56,8 +60,8 @@ class OFBizClient:
                 return self._token
             if not (self.username and self.password):
                 raise ToolError(
-                    "OFBiz token rejected or missing. Set OFBIZ_USERNAME and "
-                    "OFBIZ_PASSWORD, or a valid OFBIZ_TOKEN."
+                    "OFBiz token rejected or missing. Set OFBIZ_USER (or "
+                    "OFBIZ_USERNAME) and OFBIZ_PASSWORD, or a valid OFBIZ_TOKEN."
                 )
             try:
                 response = await self.http.post(
