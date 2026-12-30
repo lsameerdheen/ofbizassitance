@@ -1342,7 +1342,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
 </svg>
                 <div>
                     <p class="header-title">SkillEvaluator</p>
-                    <p class="header-subtitle">Generated <time>December 30, 2026 at 06:08 AM UTC</time> · Version 0.7.2</p>
+                    <p class="header-subtitle">Generated <time>December 30, 2026 at 06:54 AM UTC</time> · Version 0.7.2</p>
                 </div>
             </div>
             <div class="header-meta">
@@ -1394,7 +1394,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
             <div class="agent-hero-top">
                 <div class="agent-hero-title-block">
                     <span class="agent-hero-eyebrow">Skill evaluation</span>
-                    <h1 class="agent-hero-title" id="report-title">setup</h1><p class="hero-skills">Skills: 0 of 1 passed</p>
+                    <h1 class="agent-hero-title" id="report-title">ofbiz-assistant-deployment</h1><p class="hero-skills">Skills: 0 of 1 passed</p>
                 </div>
                 <div class="hero-side">
                 
@@ -1467,18 +1467,18 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                     </div>
                     <div class="kpi">
                         <dt>Findings</dt>
-                        <dd class="kpi-value"><strong>10</strong></dd>
-                        <dd class="kpi-sub sev-line"><span class="sev-item"><span class="sev-dot high" aria-hidden="true"></span>2 high</span> <span class="sev-item"><span class="sev-dot medium" aria-hidden="true"></span>3 medium</span> <span class="sev-item"><span class="sev-dot low" aria-hidden="true"></span>5 low</span> </dd>
+                        <dd class="kpi-value"><strong>6</strong></dd>
+                        <dd class="kpi-sub sev-line"><span class="sev-item"><span class="sev-dot high" aria-hidden="true"></span>1 high</span> <span class="sev-item"><span class="sev-dot low" aria-hidden="true"></span>5 low</span> </dd>
                     </div>
                     <div class="kpi">
                         <dt>Blocking critical + high</dt>
-                        <dd class="kpi-value"><strong class="score-fail">2</strong></dd>
+                        <dd class="kpi-value"><strong class="score-fail">1</strong></dd>
                         <dd class="kpi-sub">in checks that failed</dd>
                     </div>
                     <div class="kpi">
                         <dt>Quality</dt>
                         
-                        <dd class="kpi-value"><strong class="">92.0</strong> / 100 · grade A</dd>
+                        <dd class="kpi-value"><strong class="">93.8</strong> / 100 · grade A</dd>
                         <dd class="kpi-sub">Minimum 70 to pass</dd>
                         
                     </div>
@@ -1491,20 +1491,20 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                         
                         <li>
                             <span class="severity-tag severity-incomplete">Incomplete</span>
-                            <a href="#c-setup-secrets-detection" class="fix-link" onclick="return openFinding(this.getAttribute('href').slice(1))">Secrets Detection did not finish: gitleaks not installed - secrets scanning skipped. Install with: brew install gitleaks (macOS) or go install...</a>
+                            <a href="#c-ofbiz-assistant-deployment-secrets-detection" class="fix-link" onclick="return openFinding(this.getAttribute('href').slice(1))">Secrets Detection did not finish: gitleaks not installed - secrets scanning skipped. Install with: brew install gitleaks (macOS) or go install...</a>
                             <span class="fix-meta">Secrets Detection</span>
                         </li>
                         
                         <li>
                             <span class="severity-tag severity-incomplete">Incomplete</span>
-                            <a href="#c-setup-security-scan" class="fix-link" onclick="return openFinding(this.getAttribute('href').slice(1))">Security Scan did not finish: skillspector JSON field &#39;analysis_completeness&#39; reports incomplete analysis (status &#39;partial&#39;); security scan did not complete</a>
+                            <a href="#c-ofbiz-assistant-deployment-security-scan" class="fix-link" onclick="return openFinding(this.getAttribute('href').slice(1))">Security Scan did not finish: skillspector JSON field &#39;analysis_completeness&#39; reports incomplete analysis (status &#39;partial&#39;); security scan did not complete</a>
                             <span class="fix-meta">Security Scan</span>
                         </li>
                         
                         <li>
                             <span class="severity-tag severity-high">High</span>
-                            <a href="#f-setup-schema-repository-governance-3" class="fix-link" onclick="return openFinding(this.getAttribute('href').slice(1))">Directory name &#39;setup&#39; doesn&#39;t match frontmatter name &#39;ofbiz-assistant-deployment&#39;</a>
-                            <span class="fix-meta">Schema &amp; Repository Governance · <code>skills\setup\SKILL.md</code></span>
+                            <a href="#f-ofbiz-assistant-deployment-schema-repository-governance-1" class="fix-link" onclick="return openFinding(this.getAttribute('href').slice(1))">Author must be of the form &#39;Name &lt;email@host&gt;&#39;</a>
+                            <span class="fix-meta">Schema &amp; Repository Governance · <code>skills\ofbiz-assistant-deployment\SKILL.md</code></span>
                         </li>
                         
                     </ol>
@@ -1517,7 +1517,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
             
             <div class="top-issues-section ">
                 <div class="top-issues-header" onclick="toggleTopIssues(this)">
-                    <h3>Finding types · 10, most severe first</h3>
+                    <h3>Finding types · 6, most severe first</h3>
                     <span class="expand-text">▲</span>
                 </div>
                 <div class="top-issues-content active">
@@ -1533,25 +1533,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                         </thead>
                         <tbody>
                             
-                            <tr data-severity="high" data-affected-skills="setup" data-issue-key="7368d84fd49457d1" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
-                                <td style="font-weight: 500;">Directory name &#39;setup&#39; doesn&#39;t match frontmatter name &#39;ofbiz-assistant-deployment&#39;</td>
-                                <td><span class="metadata-tag">SCHEMA</span></td>
-                                <td><span class="severity-tag severity-high">HIGH</span></td>
-                                <td><span class="count-badge ">1</span></td>
-                                <td>
-                                    <div class="skills-pills">
-                                        
-                                        <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="7368d84fd49457d1" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
-                                        </span>
-                                        
-                                        
-                                    </div>
-                                </td>
-                            </tr>
-                            
-                            <tr data-severity="high" data-affected-skills="setup" data-issue-key="4ac640202bee256b" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
+                            <tr data-severity="high" data-affected-skills="ofbiz-assistant-deployment" data-issue-key="4ac640202bee256b" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
                                 <td style="font-weight: 500;">Author must be of the form &#39;Name &lt;email@host&gt;&#39;</td>
                                 <td><span class="metadata-tag">SCHEMA</span></td>
                                 <td><span class="severity-tag severity-high">HIGH</span></td>
@@ -1560,8 +1542,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     <div class="skills-pills">
                                         
                                         <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="4ac640202bee256b" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
+                                            <span class="skill-pill" data-skill-name="ofbiz-assistant-deployment" data-issue-key="4ac640202bee256b" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in ofbiz-assistant-deployment">ofbiz-assistant-deployment</span>
+                                            <span class="quality-pill" data-skill-name="ofbiz-assistant-deployment" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for ofbiz-assistant-deployment" aria-label="Quality score for ofbiz-assistant-deployment">Quality</span>
                                         </span>
                                         
                                         
@@ -1569,62 +1551,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                 </td>
                             </tr>
                             
-                            <tr data-severity="medium" data-affected-skills="setup" data-issue-key="f46a7f5717ee7e07" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
-                                <td style="font-weight: 500;">Missing recommended section: &#39;## Instructions&#39;</td>
-                                <td><span class="metadata-tag">SCHEMA</span></td>
-                                <td><span class="severity-tag severity-medium">MEDIUM</span></td>
-                                <td><span class="count-badge medium-count">1</span></td>
-                                <td>
-                                    <div class="skills-pills">
-                                        
-                                        <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="f46a7f5717ee7e07" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
-                                        </span>
-                                        
-                                        
-                                    </div>
-                                </td>
-                            </tr>
-                            
-                            <tr data-severity="medium" data-affected-skills="setup" data-issue-key="afaf20ec7a795e6a" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
-                                <td style="font-weight: 500;">Missing recommended section: &#39;## Examples&#39;</td>
-                                <td><span class="metadata-tag">SCHEMA</span></td>
-                                <td><span class="severity-tag severity-medium">MEDIUM</span></td>
-                                <td><span class="count-badge medium-count">1</span></td>
-                                <td>
-                                    <div class="skills-pills">
-                                        
-                                        <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="afaf20ec7a795e6a" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
-                                        </span>
-                                        
-                                        
-                                    </div>
-                                </td>
-                            </tr>
-                            
-                            <tr data-severity="medium" data-affected-skills="setup" data-issue-key="edab93f5891e1467" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
-                                <td style="font-weight: 500;">SKILL_SPEC recommended field missing: &#39;metadata.tags&#39;</td>
-                                <td><span class="metadata-tag">QUALITY</span></td>
-                                <td><span class="severity-tag severity-medium">MEDIUM</span></td>
-                                <td><span class="count-badge medium-count">1</span></td>
-                                <td>
-                                    <div class="skills-pills">
-                                        
-                                        <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="edab93f5891e1467" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
-                                        </span>
-                                        
-                                        
-                                    </div>
-                                </td>
-                            </tr>
-                            
-                            <tr data-severity="low" data-affected-skills="setup" data-issue-key="3de91fff819a8367" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
-                                <td style="font-weight: 500;">Description very long (450 chars, recommend 50-150)</td>
+                            <tr data-severity="low" data-affected-skills="ofbiz-assistant-deployment" data-issue-key="d35c405860151152" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
+                                <td style="font-weight: 500;">Description very long (471 chars, recommend 50-150)</td>
                                 <td><span class="metadata-tag">QUALITY</span></td>
                                 <td><span class="severity-tag severity-low">LOW</span></td>
                                 <td><span class="count-badge low-count">1</span></td>
@@ -1632,8 +1560,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     <div class="skills-pills">
                                         
                                         <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="3de91fff819a8367" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
+                                            <span class="skill-pill" data-skill-name="ofbiz-assistant-deployment" data-issue-key="d35c405860151152" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in ofbiz-assistant-deployment">ofbiz-assistant-deployment</span>
+                                            <span class="quality-pill" data-skill-name="ofbiz-assistant-deployment" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for ofbiz-assistant-deployment" aria-label="Quality score for ofbiz-assistant-deployment">Quality</span>
                                         </span>
                                         
                                         
@@ -1641,7 +1569,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                 </td>
                             </tr>
                             
-                            <tr data-severity="low" data-affected-skills="setup" data-issue-key="a5a534f174e57532" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
+                            <tr data-severity="low" data-affected-skills="ofbiz-assistant-deployment" data-issue-key="a5a534f174e57532" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
                                 <td style="font-weight: 500;">No &#39;## Purpose&#39; section</td>
                                 <td><span class="metadata-tag">QUALITY</span></td>
                                 <td><span class="severity-tag severity-low">LOW</span></td>
@@ -1650,8 +1578,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     <div class="skills-pills">
                                         
                                         <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="a5a534f174e57532" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
+                                            <span class="skill-pill" data-skill-name="ofbiz-assistant-deployment" data-issue-key="a5a534f174e57532" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in ofbiz-assistant-deployment">ofbiz-assistant-deployment</span>
+                                            <span class="quality-pill" data-skill-name="ofbiz-assistant-deployment" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for ofbiz-assistant-deployment" aria-label="Quality score for ofbiz-assistant-deployment">Quality</span>
                                         </span>
                                         
                                         
@@ -1659,7 +1587,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                 </td>
                             </tr>
                             
-                            <tr data-severity="low" data-affected-skills="setup" data-issue-key="c3b58b124e1859af" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
+                            <tr data-severity="low" data-affected-skills="ofbiz-assistant-deployment" data-issue-key="c3b58b124e1859af" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
                                 <td style="font-weight: 500;">No prerequisites/requirements documented</td>
                                 <td><span class="metadata-tag">QUALITY</span></td>
                                 <td><span class="severity-tag severity-low">LOW</span></td>
@@ -1668,8 +1596,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     <div class="skills-pills">
                                         
                                         <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="c3b58b124e1859af" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
+                                            <span class="skill-pill" data-skill-name="ofbiz-assistant-deployment" data-issue-key="c3b58b124e1859af" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in ofbiz-assistant-deployment">ofbiz-assistant-deployment</span>
+                                            <span class="quality-pill" data-skill-name="ofbiz-assistant-deployment" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for ofbiz-assistant-deployment" aria-label="Quality score for ofbiz-assistant-deployment">Quality</span>
                                         </span>
                                         
                                         
@@ -1677,7 +1605,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                 </td>
                             </tr>
                             
-                            <tr data-severity="low" data-affected-skills="setup" data-issue-key="a208732ec95820d0" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
+                            <tr data-severity="low" data-affected-skills="ofbiz-assistant-deployment" data-issue-key="a208732ec95820d0" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
                                 <td style="font-weight: 500;">No limitations documented</td>
                                 <td><span class="metadata-tag">QUALITY</span></td>
                                 <td><span class="severity-tag severity-low">LOW</span></td>
@@ -1686,8 +1614,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     <div class="skills-pills">
                                         
                                         <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="a208732ec95820d0" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
+                                            <span class="skill-pill" data-skill-name="ofbiz-assistant-deployment" data-issue-key="a208732ec95820d0" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in ofbiz-assistant-deployment">ofbiz-assistant-deployment</span>
+                                            <span class="quality-pill" data-skill-name="ofbiz-assistant-deployment" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for ofbiz-assistant-deployment" aria-label="Quality score for ofbiz-assistant-deployment">Quality</span>
                                         </span>
                                         
                                         
@@ -1695,7 +1623,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                 </td>
                             </tr>
                             
-                            <tr data-severity="low" data-affected-skills="setup" data-issue-key="c3edd36f7f2fa931" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
+                            <tr data-severity="low" data-affected-skills="ofbiz-assistant-deployment" data-issue-key="c3edd36f7f2fa931" onclick="filterToAffectedSkills(this)" title="Click to jump to the first occurrence of this issue">
                                 <td style="font-weight: 500;">No troubleshooting section documented</td>
                                 <td><span class="metadata-tag">QUALITY</span></td>
                                 <td><span class="severity-tag severity-low">LOW</span></td>
@@ -1704,8 +1632,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     <div class="skills-pills">
                                         
                                         <span class="skill-pill-group">
-                                            <span class="skill-pill" data-skill-name="setup" data-issue-key="c3edd36f7f2fa931" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in setup">setup</span>
-                                            <span class="quality-pill" data-skill-name="setup" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for setup" aria-label="Quality score for setup">Quality</span>
+                                            <span class="skill-pill" data-skill-name="ofbiz-assistant-deployment" data-issue-key="c3edd36f7f2fa931" onclick="event.stopPropagation(); scrollToFinding(this.getAttribute('data-skill-name'), this.getAttribute('data-issue-key'))" title="Jump to this issue in ofbiz-assistant-deployment">ofbiz-assistant-deployment</span>
+                                            <span class="quality-pill" data-skill-name="ofbiz-assistant-deployment" onclick="event.stopPropagation(); scrollToQualityScore(this.getAttribute('data-skill-name'))" title="View quality score for ofbiz-assistant-deployment" aria-label="Quality score for ofbiz-assistant-deployment">Quality</span>
                                         </span>
                                         
                                         
@@ -1769,34 +1697,34 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
             </div>
 
             
-            <div class="skill-card" data-skill-status="fail" data-skill-name="setup">
+            <div class="skill-card" data-skill-status="fail" data-skill-name="ofbiz-assistant-deployment">
                 <div class="skill-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleSkill(this)">
                     <div class="skill-name">
                         <span class="status-dot fail"></span>
-                        setup
+                        ofbiz-assistant-deployment
                     </div>
                     <div class="skill-checks-summary">
                         
                         
                         
                         
-                        <span class="status-badge pass" title="Quality score out of 100, minimum 70 to pass">Quality 92.0 / A</span>
+                        <span class="status-badge pass" title="Quality score out of 100, minimum 70 to pass">Quality 93.8 / A</span>
                         
                         
                         <span class="status-badge fail">Changes required</span>
                         <span style="color: var(--text-secondary);">12 checks</span>
                         
-                        <span class="issue-count-badge">10 findings</span>
+                        <span class="issue-count-badge">6 findings</span>
                         
                         <span class="expand-text">▲</span>
                     </div>
                 </div>
                 <div class="skill-content active">
                     
-                    <div class="quality-score-block" data-quality-skill-name="setup" style="background: var(--bg-secondary); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--success-color);">
+                    <div class="quality-score-block" data-quality-skill-name="ofbiz-assistant-deployment" style="background: var(--bg-secondary); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--success-color);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                             <div>
-                                <strong style="font-size: 1.1rem;">Quality score: 92.0 / 100, minimum 70 to pass</strong>
+                                <strong style="font-size: 1.1rem;">Quality score: 93.8 / 100, minimum 70 to pass</strong>
                                 <span style="margin-left: 0.5rem; padding: 2px 8px; border-radius: 4px; font-weight: bold; border: 1px solid currentColor; color: var(--badge-pass-tx); background: var(--badge-pass-bg);">A</span>
                             </div>
                             <span style="color: var(--text-secondary); font-size: 0.85rem;">Type: guide-only</span>
@@ -1812,11 +1740,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             
                             <tr>
                                 <td style="padding: 4px 8px; text-transform: capitalize;">correctness</td>
-                                <td style="text-align: right; padding: 4px 8px; font-weight: bold; color: var(--success-color);">95.0</td>
+                                <td style="text-align: right; padding: 4px 8px; font-weight: bold; color: var(--success-color);">100.0</td>
                                 <td style="text-align: right; padding: 4px 8px; color: var(--text-secondary);">35.0%</td>
                                 <td style="padding: 4px 8px;">
                                     <div style="background: var(--border-color); border-radius: 4px; height: 8px; overflow: hidden;">
-                                        <div style="height: 100%; width: 95.0%; background: var(--success-color); border-radius: 4px;"></div>
+                                        <div style="height: 100%; width: 100.0%; background: var(--success-color); border-radius: 4px;"></div>
                                     </div>
                                 </td>
                             </tr>
@@ -1857,7 +1785,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                         </table>
                         
                         <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary);">
-                            Tokens: 2048
+                            Tokens: 3214
                             
                             (recommended max: &lt;5000)
                             
@@ -1870,7 +1798,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                     
                     <div class="skill-checks-grid">
                         
-                        <details class="check-result" id="c-setup-schema-repository-governance" open>
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-schema-repository-governance" open>
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Schema &amp; Repository Governance</span>
@@ -1884,67 +1812,19 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                 
                                 
                                 
-                                <details class="raw-output"><summary>Scanner output for the findings below (2 lines)</summary><p class="scan-diagnostic">[SCHEMA-HIGH] Directory name &#39;setup&#39; doesn&#39;t match frontmatter name &#39;ofbiz-assistant-deployment&#39; in skills\setup\SKILL.md</p><p class="scan-diagnostic">[SCHEMA-HIGH] Author must be of the form &#39;Name &lt;email@host&gt;&#39; in skills\setup\SKILL.md</p></details>
+                                <details class="raw-output"><summary>Scanner output for the findings below (1 line)</summary><p class="scan-diagnostic">[SCHEMA-HIGH] Author must be of the form &#39;Name &lt;email@host&gt;&#39; in skills\ofbiz-assistant-deployment\SKILL.md</p></details>
                                 
                                     
                                     
                                     
-                                    <div class="check-finding medium " id="f-setup-schema-repository-governance-1" data-finding-severity="medium" data-finding-confidence="high" data-issue-key="f46a7f5717ee7e07">
-                                        <div class="finding-msg">
-                                            Missing recommended section: &#39;## Instructions&#39;
-                                            
-                                            
-                                        </div>
-                                        <div class="finding-meta" style="margin-top: 0.375rem;">
-                                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                                            
-                                            <span class="severity-tag severity-medium" style="margin-left: 0.5rem;">MEDIUM</span>
-                                        </div>
-                                        
-                                        <div class="finding-suggestion truncatable" onclick="this.classList.toggle('expanded')"><strong>Fix:</strong> Consider adding a &#39;## Instructions&#39; or &#39;## Usage&#39; section. Per agentskills.io the body format is unrestricted, so this is a convention nudge — it also gives the quality scorer a stable anchor for instruction-quality heuristics.</div>
-                                    </div>
-                                    
-                                    
-                                    <div class="check-finding medium " id="f-setup-schema-repository-governance-2" data-finding-severity="medium" data-finding-confidence="high" data-issue-key="afaf20ec7a795e6a">
-                                        <div class="finding-msg">
-                                            Missing recommended section: &#39;## Examples&#39;
-                                            
-                                            
-                                        </div>
-                                        <div class="finding-meta" style="margin-top: 0.375rem;">
-                                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                                            
-                                            <span class="severity-tag severity-medium" style="margin-left: 0.5rem;">MEDIUM</span>
-                                        </div>
-                                        
-                                        <div class="finding-suggestion " ><strong>Fix:</strong> Consider adding a &#39;## Examples&#39; section. If examples are already inline under instructions, this can be skipped.</div>
-                                    </div>
-                                    
-                                    
-                                    <div class="check-finding high " id="f-setup-schema-repository-governance-3" data-finding-severity="high" data-finding-confidence="high" data-issue-key="7368d84fd49457d1">
-                                        <div class="finding-msg">
-                                            Directory name &#39;setup&#39; doesn&#39;t match frontmatter name &#39;ofbiz-assistant-deployment&#39;
-                                            
-                                            
-                                        </div>
-                                        <div class="finding-meta" style="margin-top: 0.375rem;">
-                                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                                            
-                                            <span class="severity-tag severity-high" style="margin-left: 0.5rem;">HIGH</span>
-                                        </div>
-                                        
-                                        <div class="finding-suggestion " ><strong>Fix:</strong> Either rename directory to &#39;ofbiz-assistant-deployment&#39; or update frontmatter name to &#39;setup&#39;</div>
-                                    </div>
-                                    
-                                    
-                                    <div class="check-finding high " id="f-setup-schema-repository-governance-4" data-finding-severity="high" data-finding-confidence="high" data-issue-key="4ac640202bee256b">
+                                    <div class="check-finding high " id="f-ofbiz-assistant-deployment-schema-repository-governance-1" data-finding-severity="high" data-finding-confidence="high" data-issue-key="4ac640202bee256b">
                                         <div class="finding-msg">
                                             Author must be of the form &#39;Name &lt;email@host&gt;&#39;
                                             
                                             
                                         </div>
                                         <div class="finding-meta" style="margin-top: 0.375rem;">
-                                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                                             
                                             <span class="severity-tag severity-high" style="margin-left: 0.5rem;">HIGH</span>
                                         </div>
@@ -1957,7 +1837,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-secrets-detection" open>
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-secrets-detection" open>
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Secrets Detection</span>
@@ -1980,7 +1860,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-security-scan" open>
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-security-scan" open>
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Security Scan</span>
@@ -2003,7 +1883,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-code-integrity-hygiene">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-code-integrity-hygiene">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Code Integrity &amp; Hygiene</span>
@@ -2053,7 +1933,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-code-risk-analysis">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-code-risk-analysis">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Code Risk Analysis</span>
@@ -2088,7 +1968,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-dependency-vulnerability-audit">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-dependency-vulnerability-audit">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Dependency Vulnerability Audit</span>
@@ -2123,7 +2003,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-license-compliance">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-license-compliance">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">License Compliance</span>
@@ -2158,7 +2038,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-pii-scan">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-pii-scan">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">PII Scan</span>
@@ -2198,7 +2078,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-quality">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-quality">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Quality score <code class="check-id">QUALITY</code></span>
@@ -2222,7 +2102,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                         
                                         <li class="check-detail-item">
                                             <span class="detail-icon"><svg class="success-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg></span>
-                                            <span>Score: 92.0/100 (Grade: A)</span>
+                                            <span>Score: 93.8/100 (Grade: A)</span>
                                         </li>
                                         
                                     </ul>
@@ -2230,81 +2110,68 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                                     
                                     
                                     <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
-                                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">6 advisory finding(s) — not blocking:</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">5 advisory finding(s) — not blocking:</div>
                                         
                                         
-                                        <div class="check-finding warning " id="f-setup-quality-1" data-finding-severity="medium" data-finding-confidence="high" data-issue-key="edab93f5891e1467">
+                                        <div class="check-finding warning " id="f-ofbiz-assistant-deployment-quality-1" data-finding-severity="low" data-finding-confidence="high" data-issue-key="d35c405860151152">
                                             <div class="finding-msg">
-                                                SKILL_SPEC recommended field missing: &#39;metadata.tags&#39;
+                                                Description very long (471 chars, recommend 50-150)
                                                 
                                             </div>
                                             <div class="finding-meta" style="margin-top: 0.375rem;">
-                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                                                <span class="severity-tag severity-medium" style="margin-left: 0.5rem;">MEDIUM</span>
-                                            </div>
-                                            <div class="finding-suggestion"><strong>Fix:</strong> Add &#39;tags&#39; under metadata: — Categorization tags (under metadata:, list of 1-5 items)</div>
-                                        </div>
-                                        
-                                        
-                                        <div class="check-finding warning " id="f-setup-quality-2" data-finding-severity="low" data-finding-confidence="high" data-issue-key="3de91fff819a8367">
-                                            <div class="finding-msg">
-                                                Description very long (450 chars, recommend 50-150)
-                                                
-                                            </div>
-                                            <div class="finding-meta" style="margin-top: 0.375rem;">
-                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                                                 <span class="severity-tag severity-low" style="margin-left: 0.5rem;">LOW</span>
                                             </div>
                                             <div class="finding-suggestion"><strong>Fix:</strong> Keep descriptions concise for progressive disclosure</div>
                                         </div>
                                         
                                         
-                                        <div class="check-finding warning " id="f-setup-quality-3" data-finding-severity="low" data-finding-confidence="high" data-issue-key="a5a534f174e57532">
+                                        <div class="check-finding warning " id="f-ofbiz-assistant-deployment-quality-2" data-finding-severity="low" data-finding-confidence="high" data-issue-key="a5a534f174e57532">
                                             <div class="finding-msg">
                                                 No &#39;## Purpose&#39; section
                                                 
                                             </div>
                                             <div class="finding-meta" style="margin-top: 0.375rem;">
-                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                                                 <span class="severity-tag severity-low" style="margin-left: 0.5rem;">LOW</span>
                                             </div>
                                             <div class="finding-suggestion"><strong>Fix:</strong> Add purpose section to clarify use cases</div>
                                         </div>
                                         
                                         
-                                        <div class="check-finding warning " id="f-setup-quality-4" data-finding-severity="low" data-finding-confidence="high" data-issue-key="c3b58b124e1859af">
+                                        <div class="check-finding warning " id="f-ofbiz-assistant-deployment-quality-3" data-finding-severity="low" data-finding-confidence="high" data-issue-key="c3b58b124e1859af">
                                             <div class="finding-msg">
                                                 No prerequisites/requirements documented
                                                 
                                             </div>
                                             <div class="finding-meta" style="margin-top: 0.375rem;">
-                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                                                 <span class="severity-tag severity-low" style="margin-left: 0.5rem;">LOW</span>
                                             </div>
                                             <div class="finding-suggestion"><strong>Fix:</strong> Document dependencies, API keys, or setup needed</div>
                                         </div>
                                         
                                         
-                                        <div class="check-finding warning " id="f-setup-quality-5" data-finding-severity="low" data-finding-confidence="high" data-issue-key="a208732ec95820d0">
+                                        <div class="check-finding warning " id="f-ofbiz-assistant-deployment-quality-4" data-finding-severity="low" data-finding-confidence="high" data-issue-key="a208732ec95820d0">
                                             <div class="finding-msg">
                                                 No limitations documented
                                                 
                                             </div>
                                             <div class="finding-meta" style="margin-top: 0.375rem;">
-                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                                                 <span class="severity-tag severity-low" style="margin-left: 0.5rem;">LOW</span>
                                             </div>
                                             <div class="finding-suggestion"><strong>Fix:</strong> Add &#39;## Limitations&#39; section with known issues/constraints</div>
                                         </div>
                                         
                                         
-                                        <div class="check-finding warning " id="f-setup-quality-6" data-finding-severity="low" data-finding-confidence="high" data-issue-key="c3edd36f7f2fa931">
+                                        <div class="check-finding warning " id="f-ofbiz-assistant-deployment-quality-5" data-finding-severity="low" data-finding-confidence="high" data-issue-key="c3edd36f7f2fa931">
                                             <div class="finding-msg">
                                                 No troubleshooting section documented
                                                 
                                             </div>
                                             <div class="finding-meta" style="margin-top: 0.375rem;">
-                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                                                <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                                                 <span class="severity-tag severity-low" style="margin-left: 0.5rem;">LOW</span>
                                             </div>
                                             <div class="finding-suggestion"><strong>Fix:</strong> Add &#39;## Troubleshooting&#39; with Error/Cause/Solution patterns</div>
@@ -2316,7 +2183,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-script-lint">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-script-lint">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Script lint <code class="check-id">SCRIPT_LINT</code></span>
@@ -2351,7 +2218,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-semantic-version-validation">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-semantic-version-validation">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Semantic Version Validation</span>
@@ -2386,7 +2253,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             </div>
                         </details>
                         
-                        <details class="check-result" id="c-setup-unicode-smuggling-detection">
+                        <details class="check-result" id="c-ofbiz-assistant-deployment-unicode-smuggling-detection">
                             <summary class="check-header">
                                 <span class="check-label">
                                     <span class="check-name">Unicode Smuggling Detection</span>
@@ -2452,9 +2319,9 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             <td class="name-col"><a class="validator-link" href="#validator-1">Schema &amp; Repository Governance</a></td>
                             <td><span class="status-badge fail">Failed</span></td>
                             <td>0</td>
-                            <td>7</td>
-                            <td class="error-text">2</td>
-                            <td class="warning-text">3</td>
+                            <td>10</td>
+                            <td class="error-text">1</td>
+                            <td class="warning-text">1</td>
                         </tr>
                         
                         
@@ -2564,7 +2431,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             <td>0</td>
                             <td>1</td>
                             <td class="">0</td>
-                            <td class="warning-text">6</td>
+                            <td class="warning-text">5</td>
                         </tr>
                         
                         
@@ -2602,9 +2469,9 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                 
                 <div class="validator-summary">
                     
-                    <span class="summary-stat"><svg class="success-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg> 7 checks performed</span>
-                    <span class="summary-stat error">2 errors (2 high)</span>
-                    <span class="summary-stat warning">3 warnings</span>
+                    <span class="summary-stat"><svg class="success-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg> 10 checks performed</span>
+                    <span class="summary-stat error">1 errors (1 high)</span>
+                    <span class="summary-stat warning">1 warnings</span>
                 </div>
                 
                 
@@ -2612,52 +2479,13 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                 <div class="findings-list">
                     
                     
-                    <div class="finding medium">
-                        <div class="finding-header">
-                            <span class="finding-message">Missing recommended section: &#39;## Instructions&#39;</span>
-                            <span class="severity-tag severity-medium">MEDIUM</span>
-                        </div>
-                        <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> body_recommended_section</span>
-                        </div>
-                        
-                        <div class="suggestion"><strong>Suggestion:</strong> Consider adding a &#39;## Instructions&#39; or &#39;## Usage&#39; section. Per agentskills.io the body format is unrestricted, so this is a convention nudge — it also gives the quality scorer a stable anchor for instruction-quality heuristics.</div>
-                    </div>
-                    
-                    <div class="finding medium">
-                        <div class="finding-header">
-                            <span class="finding-message">Missing recommended section: &#39;## Examples&#39;</span>
-                            <span class="severity-tag severity-medium">MEDIUM</span>
-                        </div>
-                        <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> body_recommended_section</span>
-                        </div>
-                        
-                        <div class="suggestion"><strong>Suggestion:</strong> Consider adding a &#39;## Examples&#39; section. If examples are already inline under instructions, this can be skipped.</div>
-                    </div>
-                    
-                    <div class="finding high">
-                        <div class="finding-header">
-                            <span class="finding-message">Directory name &#39;setup&#39; doesn&#39;t match frontmatter name &#39;ofbiz-assistant-deployment&#39;</span>
-                            <span class="severity-tag severity-high">HIGH</span>
-                        </div>
-                        <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> name_consistency</span>
-                        </div>
-                        
-                        <div class="suggestion"><strong>Suggestion:</strong> Either rename directory to &#39;ofbiz-assistant-deployment&#39; or update frontmatter name to &#39;setup&#39;</div>
-                    </div>
-                    
                     <div class="finding high">
                         <div class="finding-header">
                             <span class="finding-message">Author must be of the form &#39;Name &lt;email@host&gt;&#39;</span>
                             <span class="severity-tag severity-high">HIGH</span>
                         </div>
                         <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                             <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> author_format</span>
                         </div>
                         <div class="code-snippet">author: ameersoftware</div>
@@ -2989,39 +2817,27 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                     
                     <span class="summary-stat"><svg class="success-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg> 1 checks performed</span>
                     
-                    <span class="summary-stat warning">6 warnings</span>
+                    <span class="summary-stat warning">5 warnings</span>
                 </div>
                 
                 
                 
                 <ul class="success-list">
-                    <li class="success-item"><svg class="success-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg><span>quality_score: Score: 92.0/100 (Grade: A) (overall_score=92.0, grade=A, skill_type=guide-only)</span></li>
+                    <li class="success-item"><svg class="success-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"/></svg><span>quality_score: Score: 93.8/100 (Grade: A) (overall_score=93.8, grade=A, skill_type=guide-only)</span></li>
                     
                 </ul>
                 
                 <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
-                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">6 advisory finding(s) — not blocking:</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">5 advisory finding(s) — not blocking:</div>
                     <div class="findings-list">
-                    
-                    <div class="finding medium" style="opacity: 0.8;">
-                        <div class="finding-header">
-                            <span class="finding-message">SKILL_SPEC recommended field missing: &#39;metadata.tags&#39;</span>
-                            <span class="severity-tag severity-medium">MEDIUM</span>
-                        </div>
-                        <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> quality_correctness</span>
-                        </div>
-                        <div class="suggestion"><strong>Suggestion:</strong> Add &#39;tags&#39; under metadata: — Categorization tags (under metadata:, list of 1-5 items)</div>
-                    </div>
                     
                     <div class="finding low" style="opacity: 0.8;">
                         <div class="finding-header">
-                            <span class="finding-message">Description very long (450 chars, recommend 50-150)</span>
+                            <span class="finding-message">Description very long (471 chars, recommend 50-150)</span>
                             <span class="severity-tag severity-low">LOW</span>
                         </div>
                         <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                             <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> quality_discoverability</span>
                         </div>
                         <div class="suggestion"><strong>Suggestion:</strong> Keep descriptions concise for progressive disclosure</div>
@@ -3033,7 +2849,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             <span class="severity-tag severity-low">LOW</span>
                         </div>
                         <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                             <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> quality_discoverability</span>
                         </div>
                         <div class="suggestion"><strong>Suggestion:</strong> Add purpose section to clarify use cases</div>
@@ -3045,7 +2861,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             <span class="severity-tag severity-low">LOW</span>
                         </div>
                         <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                             <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> quality_reliability</span>
                         </div>
                         <div class="suggestion"><strong>Suggestion:</strong> Document dependencies, API keys, or setup needed</div>
@@ -3057,7 +2873,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             <span class="severity-tag severity-low">LOW</span>
                         </div>
                         <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                             <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> quality_reliability</span>
                         </div>
                         <div class="suggestion"><strong>Suggestion:</strong> Add &#39;## Limitations&#39; section with known issues/constraints</div>
@@ -3069,7 +2885,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
                             <span class="severity-tag severity-low">LOW</span>
                         </div>
                         <div class="finding-meta">
-                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\setup\SKILL.md</span>
+                            <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1.5a.25.25 0 00-.25.25v11.5c0 .138.112.25.25.25h8.5a.25.25 0 00.25-.25V4.664a.25.25 0 00-.073-.177l-2.914-2.914a.25.25 0 00-.177-.073H3.75z"/><path fill-rule="evenodd" d="M2 1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0112.25 15h-8.5A1.75 1.75 0 012 13.25V1.75z"/></svg> skills\ofbiz-assistant-deployment\SKILL.md</span>
                             <span><svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.499 4.499 0 11-8.998 0A4.499 4.499 0 0111.5 7zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z"/></svg> quality_reliability</span>
                         </div>
                         <div class="suggestion"><strong>Suggestion:</strong> Add &#39;## Troubleshooting&#39; with Error/Cause/Solution patterns</div>
@@ -3129,9 +2945,9 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
         <details class="run-metadata" id="run-metadata">
             <summary>Run details &amp; provenance</summary>
             <div class="metadata-grid">
-                <p class="header-meta-item"><strong>Target:</strong> skills\setup</p>
+                <p class="header-meta-item"><strong>Target:</strong> skills\ofbiz-assistant-deployment</p>
                 <p class="header-meta-item"><strong>Profile:</strong> <span class="header-profile-badge profile-external">external</span></p>
-                <p class="header-meta-item">Generated: December 30, 2026 at 06:08 AM UTC &middot; SkillEvaluator v0.7.2</p>
+                <p class="header-meta-item">Generated: December 30, 2026 at 06:54 AM UTC &middot; SkillEvaluator v0.7.2</p>
 
                 
                 
@@ -3145,10 +2961,10 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
     <button id="backToTop" onclick="scrollToTop()" title="Back to Top">↑ Top</button>
     <script id="report-data" type="application/json">{
   "title": "SkillEvaluator Validation Report",
-  "timestamp": "December 30, 2026 at 06:08 AM UTC",
+  "timestamp": "December 30, 2026 at 06:54 AM UTC",
   "version": "0.7.2",
-  "target_path": "skills\\setup",
-  "target_display": "skills\\setup",
+  "target_path": "skills\\ofbiz-assistant-deployment",
+  "target_display": "skills\\ofbiz-assistant-deployment",
   "summary": {
     "all_passed": false,
     "status": "failed",
@@ -3162,7 +2978,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
     "skipped_count": 0,
     "advisory_skipped_count": 0,
     "failed_count": 3,
-    "total_issues": 14,
+    "total_issues": 10,
     "pass_percentage": 75.0,
     "total_skills": 1,
     "passed_skills": 0,
@@ -3180,68 +2996,25 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "incomplete_scans": [],
       "summary": {
         "files_scanned": 0,
-        "checks_performed": 7,
-        "errors": 2,
-        "warnings": 3,
+        "checks_performed": 10,
+        "errors": 1,
+        "warnings": 1,
         "critical_count": 0,
-        "high_count": 2,
-        "medium_count": 2,
+        "high_count": 1,
+        "medium_count": 0,
         "low_count": 0
       },
       "findings": [
         {
           "category": "SCHEMA",
-          "severity": "medium",
-          "check_name": "body_recommended_section",
-          "message": "Missing recommended section: '## Instructions'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Consider adding a '## Instructions' or '## Usage' section. Per agentskills.io the body format is unrestricted, so this is a convention nudge \u2014 it also gives the quality scorer a stable anchor for instruction-quality heuristics.",
-          "location": "skills\\setup\\SKILL.md",
-          "metadata": {
-            "missing_section": "## Instructions"
-          }
-        },
-        {
-          "category": "SCHEMA",
-          "severity": "medium",
-          "check_name": "body_recommended_section",
-          "message": "Missing recommended section: '## Examples'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Consider adding a '## Examples' section. If examples are already inline under instructions, this can be skipped.",
-          "location": "skills\\setup\\SKILL.md",
-          "metadata": {
-            "missing_section": "## Examples"
-          }
-        },
-        {
-          "category": "SCHEMA",
-          "severity": "high",
-          "check_name": "name_consistency",
-          "message": "Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Either rename directory to 'ofbiz-assistant-deployment' or update frontmatter name to 'setup'",
-          "location": "skills\\setup\\SKILL.md",
-          "metadata": {
-            "directory_name": "setup",
-            "frontmatter_name": "ofbiz-assistant-deployment"
-          }
-        },
-        {
-          "category": "SCHEMA",
           "severity": "high",
           "check_name": "author_format",
           "message": "Author must be of the form 'Name \u003cemail@host\u003e'",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": "author: ameersoftware",
           "suggestion": "Use format: 'Full Name \u003cemail@example.com\u003e'",
-          "location": "skills\\setup\\SKILL.md",
+          "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "metadata": {
             "current_author": "ameersoftware",
             "profile": "external",
@@ -3255,33 +3028,33 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "check_name": "manifest_exists",
           "message": "Found skill manifest: SKILL.md",
           "metadata": {
-            "file_path": "skills\\setup\\SKILL.md"
+            "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md"
           }
         },
         {
           "check_name": "frontmatter_valid",
           "message": "Valid frontmatter for skill 'ofbiz-assistant-deployment'",
           "metadata": {
-            "description_length": 450
+            "description_length": 471
           }
         },
         {
           "check_name": "folder_hierarchy",
-          "message": "Valid general skill structure: skills/setup/",
+          "message": "Valid general skill structure: skills/ofbiz-assistant-deployment/",
           "metadata": {}
         },
         {
           "check_name": "naming_convention",
-          "message": "Folder name 'setup' follows kebab-case convention",
+          "message": "Folder name 'ofbiz-assistant-deployment' follows kebab-case convention",
           "metadata": {
-            "name_length": 5
+            "name_length": 26
           }
         },
         {
           "check_name": "line_count",
-          "message": "SKILL.md within line limit (202/500)",
+          "message": "SKILL.md within line limit (303/500)",
           "metadata": {
-            "line_count": 202,
+            "line_count": 303,
             "limit": 500
           }
         },
@@ -3291,32 +3064,47 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "metadata": {}
         },
         {
+          "check_name": "body_recommended_section",
+          "message": "Found recommended section: '## Instructions' (or '## Usage')",
+          "metadata": {}
+        },
+        {
+          "check_name": "body_recommended_section",
+          "message": "Found recommended section: '## Examples'",
+          "metadata": {}
+        },
+        {
           "check_name": "optional_files",
           "message": "Skill directory contains only expected files",
+          "metadata": {}
+        },
+        {
+          "check_name": "name_consistency",
+          "message": "Directory name matches frontmatter: 'ofbiz-assistant-deployment'",
           "metadata": {}
         }
       ],
       "messages": [
         "[OK] manifest_exists: Found skill manifest: SKILL.md",
         "[OK] frontmatter_valid: Valid frontmatter for skill 'ofbiz-assistant-deployment'",
-        "[OK] folder_hierarchy: Valid general skill structure: skills/setup/",
-        "[OK] naming_convention: Folder name 'setup' follows kebab-case convention",
-        "[OK] line_count: SKILL.md within line limit (202/500)",
+        "[OK] folder_hierarchy: Valid general skill structure: skills/ofbiz-assistant-deployment/",
+        "[OK] naming_convention: Folder name 'ofbiz-assistant-deployment' follows kebab-case convention",
+        "[OK] line_count: SKILL.md within line limit (303/500)",
         "[OK] body_heading: Body contains a top-level heading",
-        "[OK] optional_files: Skill directory contains only expected files"
+        "[OK] body_recommended_section: Found recommended section: '## Instructions' (or '## Usage')",
+        "[OK] body_recommended_section: Found recommended section: '## Examples'",
+        "[OK] optional_files: Skill directory contains only expected files",
+        "[OK] name_consistency: Directory name matches frontmatter: 'ofbiz-assistant-deployment'"
       ],
       "errors": [
-        "[SCHEMA-HIGH] Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment' in skills\\setup\\SKILL.md",
-        "[SCHEMA-HIGH] Author must be of the form 'Name \u003cemail@host\u003e' in skills\\setup\\SKILL.md"
+        "[SCHEMA-HIGH] Author must be of the form 'Name \u003cemail@host\u003e' in skills\\ofbiz-assistant-deployment\\SKILL.md"
       ],
       "warnings": [
-        "[SCHEMA-MEDIUM] Missing recommended section: '## Instructions' in skills\\setup\\SKILL.md",
-        "[SCHEMA-MEDIUM] Missing recommended section: '## Examples' in skills\\setup\\SKILL.md",
         "Workflow scope: llm skipped. No LLM provider configured; set SKILL_EVAL_LLM_PROVIDER and its API key to include LLM checks."
       ],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3360,8 +3148,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3399,8 +3187,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       ],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3452,8 +3240,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3499,8 +3287,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3548,8 +3336,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3587,8 +3375,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
         "gitleaks not installed - secrets scanning skipped. Install with: brew install gitleaks (macOS) or go install github.com/gitleaks/gitleaks/v8@latest"
       ],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3662,8 +3450,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
         "No standard Python test-file candidates found; consider adding tests"
       ],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3705,8 +3493,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3750,8 +3538,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3773,38 +3561,23 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
         "files_scanned": 0,
         "checks_performed": 1,
         "errors": 0,
-        "warnings": 6,
+        "warnings": 5,
         "critical_count": 0,
         "high_count": 0,
-        "medium_count": 1,
+        "medium_count": 0,
         "low_count": 5
       },
       "findings": [
         {
           "category": "QUALITY",
-          "severity": "medium",
-          "check_name": "quality_correctness",
-          "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-          "location": "skills\\setup\\SKILL.md",
-          "metadata": {
-            "dimension": "correctness",
-            "deduction": 5
-          }
-        },
-        {
-          "category": "QUALITY",
           "severity": "low",
           "check_name": "quality_discoverability",
-          "message": "Description very long (450 chars, recommend 50-150)",
-          "file_path": "skills\\setup\\SKILL.md",
+          "message": "Description very long (471 chars, recommend 50-150)",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Keep descriptions concise for progressive disclosure",
-          "location": "skills\\setup\\SKILL.md",
+          "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "metadata": {
             "dimension": "discoverability",
             "deduction": 5
@@ -3815,11 +3588,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "severity": "low",
           "check_name": "quality_discoverability",
           "message": "No '## Purpose' section",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Add purpose section to clarify use cases",
-          "location": "skills\\setup\\SKILL.md",
+          "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "metadata": {
             "dimension": "discoverability",
             "deduction": 5
@@ -3830,11 +3603,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "severity": "low",
           "check_name": "quality_reliability",
           "message": "No prerequisites/requirements documented",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Document dependencies, API keys, or setup needed",
-          "location": "skills\\setup\\SKILL.md",
+          "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "metadata": {
             "dimension": "reliability",
             "deduction": 5
@@ -3845,11 +3618,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "severity": "low",
           "check_name": "quality_reliability",
           "message": "No limitations documented",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Add '## Limitations' section with known issues/constraints",
-          "location": "skills\\setup\\SKILL.md",
+          "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "metadata": {
             "dimension": "reliability",
             "deduction": 5
@@ -3860,11 +3633,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "severity": "low",
           "check_name": "quality_reliability",
           "message": "No troubleshooting section documented",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Add '## Troubleshooting' with Error/Cause/Solution patterns",
-          "location": "skills\\setup\\SKILL.md",
+          "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "metadata": {
             "dimension": "reliability",
             "deduction": 5
@@ -3874,29 +3647,28 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "success_details": [
         {
           "check_name": "quality_score",
-          "message": "Score: 92.0/100 (Grade: A)",
+          "message": "Score: 93.8/100 (Grade: A)",
           "metadata": {
-            "overall_score": 92.0,
+            "overall_score": 93.8,
             "grade": "A",
             "skill_type": "guide-only"
           }
         }
       ],
       "messages": [
-        "[OK] quality_score: Score: 92.0/100 (Grade: A)"
+        "[OK] quality_score: Score: 93.8/100 (Grade: A)"
       ],
       "errors": [],
       "warnings": [
-        "[QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags' in skills\\setup\\SKILL.md",
-        "[QUALITY-LOW] Description very long (450 chars, recommend 50-150) in skills\\setup\\SKILL.md",
-        "[QUALITY-LOW] No '## Purpose' section in skills\\setup\\SKILL.md",
-        "[QUALITY-LOW] No prerequisites/requirements documented in skills\\setup\\SKILL.md",
-        "[QUALITY-LOW] No limitations documented in skills\\setup\\SKILL.md",
-        "[QUALITY-LOW] No troubleshooting section documented in skills\\setup\\SKILL.md"
+        "[QUALITY-LOW] Description very long (471 chars, recommend 50-150) in skills\\ofbiz-assistant-deployment\\SKILL.md",
+        "[QUALITY-LOW] No '## Purpose' section in skills\\ofbiz-assistant-deployment\\SKILL.md",
+        "[QUALITY-LOW] No prerequisites/requirements documented in skills\\ofbiz-assistant-deployment\\SKILL.md",
+        "[QUALITY-LOW] No limitations documented in skills\\ofbiz-assistant-deployment\\SKILL.md",
+        "[QUALITY-LOW] No troubleshooting section documented in skills\\ofbiz-assistant-deployment\\SKILL.md"
       ],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3938,8 +3710,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "errors": [],
       "warnings": [],
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -3951,19 +3723,16 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
     }
   ],
   "skills": {
-    "setup": {
+    "ofbiz-assistant-deployment": {
       "passed": false,
       "validators": {
         "Schema \u0026 Repository Governance": {
           "passed": false,
           "status": "fail",
           "errors": [
-            "[SCHEMA-HIGH] Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment' in skills\\setup\\SKILL.md",
-            "[SCHEMA-HIGH] Author must be of the form 'Name \u003cemail@host\u003e' in skills\\setup\\SKILL.md"
+            "[SCHEMA-HIGH] Author must be of the form 'Name \u003cemail@host\u003e' in skills\\ofbiz-assistant-deployment\\SKILL.md"
           ],
           "warnings": [
-            "[SCHEMA-MEDIUM] Missing recommended section: '## Instructions' in skills\\setup\\SKILL.md",
-            "[SCHEMA-MEDIUM] Missing recommended section: '## Examples' in skills\\setup\\SKILL.md",
             "Workflow scope: llm skipped. No LLM provider configured; set SKILL_EVAL_LLM_PROVIDER and its API key to include LLM checks."
           ],
           "additional_errors": [],
@@ -3978,7 +3747,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               "status": "pass",
               "message": "Found skill manifest: SKILL.md",
               "metadata": {
-                "file_path": "skills\\setup\\SKILL.md"
+                "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md"
               }
             },
             {
@@ -3986,29 +3755,29 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               "status": "pass",
               "message": "Valid frontmatter for skill 'ofbiz-assistant-deployment'",
               "metadata": {
-                "description_length": 450
+                "description_length": 471
               }
             },
             {
               "check_name": "folder_hierarchy",
               "status": "pass",
-              "message": "Valid general skill structure: skills/setup/",
+              "message": "Valid general skill structure: skills/ofbiz-assistant-deployment/",
               "metadata": {}
             },
             {
               "check_name": "naming_convention",
               "status": "pass",
-              "message": "Folder name 'setup' follows kebab-case convention",
+              "message": "Folder name 'ofbiz-assistant-deployment' follows kebab-case convention",
               "metadata": {
-                "name_length": 5
+                "name_length": 26
               }
             },
             {
               "check_name": "line_count",
               "status": "pass",
-              "message": "SKILL.md within line limit (202/500)",
+              "message": "SKILL.md within line limit (303/500)",
               "metadata": {
-                "line_count": 202,
+                "line_count": 303,
                 "limit": 500
               }
             },
@@ -4019,78 +3788,41 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               "metadata": {}
             },
             {
+              "check_name": "body_recommended_section",
+              "status": "pass",
+              "message": "Found recommended section: '## Instructions' (or '## Usage')",
+              "metadata": {}
+            },
+            {
+              "check_name": "body_recommended_section",
+              "status": "pass",
+              "message": "Found recommended section: '## Examples'",
+              "metadata": {}
+            },
+            {
               "check_name": "optional_files",
               "status": "pass",
               "message": "Skill directory contains only expected files",
+              "metadata": {}
+            },
+            {
+              "check_name": "name_consistency",
+              "status": "pass",
+              "message": "Directory name matches frontmatter: 'ofbiz-assistant-deployment'",
               "metadata": {}
             }
           ],
           "findings": [
             {
               "category": "SCHEMA",
-              "severity": "medium",
-              "check_name": "body_recommended_section",
-              "message": "Missing recommended section: '## Instructions'",
-              "file_path": "skills\\setup\\SKILL.md",
-              "line_number": null,
-              "line_content": null,
-              "suggestion": "Consider adding a '## Instructions' or '## Usage' section. Per agentskills.io the body format is unrestricted, so this is a convention nudge \u2014 it also gives the quality scorer a stable anchor for instruction-quality heuristics.",
-              "location": "skills\\setup\\SKILL.md",
-              "confidence": "high",
-              "metadata": {
-                "missing_section": "## Instructions"
-              },
-              "occurrences": 1,
-              "lines": [],
-              "issue_key": "f46a7f5717ee7e07"
-            },
-            {
-              "category": "SCHEMA",
-              "severity": "medium",
-              "check_name": "body_recommended_section",
-              "message": "Missing recommended section: '## Examples'",
-              "file_path": "skills\\setup\\SKILL.md",
-              "line_number": null,
-              "line_content": null,
-              "suggestion": "Consider adding a '## Examples' section. If examples are already inline under instructions, this can be skipped.",
-              "location": "skills\\setup\\SKILL.md",
-              "confidence": "high",
-              "metadata": {
-                "missing_section": "## Examples"
-              },
-              "occurrences": 1,
-              "lines": [],
-              "issue_key": "afaf20ec7a795e6a"
-            },
-            {
-              "category": "SCHEMA",
-              "severity": "high",
-              "check_name": "name_consistency",
-              "message": "Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment'",
-              "file_path": "skills\\setup\\SKILL.md",
-              "line_number": null,
-              "line_content": null,
-              "suggestion": "Either rename directory to 'ofbiz-assistant-deployment' or update frontmatter name to 'setup'",
-              "location": "skills\\setup\\SKILL.md",
-              "confidence": "high",
-              "metadata": {
-                "directory_name": "setup",
-                "frontmatter_name": "ofbiz-assistant-deployment"
-              },
-              "occurrences": 1,
-              "lines": [],
-              "issue_key": "7368d84fd49457d1"
-            },
-            {
-              "category": "SCHEMA",
               "severity": "high",
               "check_name": "author_format",
               "message": "Author must be of the form 'Name \u003cemail@host\u003e'",
-              "file_path": "skills\\setup\\SKILL.md",
+              "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "line_number": null,
               "line_content": "author: ameersoftware",
               "suggestion": "Use format: 'Full Name \u003cemail@example.com\u003e'",
-              "location": "skills\\setup\\SKILL.md",
+              "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "confidence": "high",
               "metadata": {
                 "current_author": "ameersoftware",
@@ -4334,12 +4066,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "status": "pass",
           "errors": [],
           "warnings": [
-            "[QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags' in skills\\setup\\SKILL.md",
-            "[QUALITY-LOW] Description very long (450 chars, recommend 50-150) in skills\\setup\\SKILL.md",
-            "[QUALITY-LOW] No '## Purpose' section in skills\\setup\\SKILL.md",
-            "[QUALITY-LOW] No prerequisites/requirements documented in skills\\setup\\SKILL.md",
-            "[QUALITY-LOW] No limitations documented in skills\\setup\\SKILL.md",
-            "[QUALITY-LOW] No troubleshooting section documented in skills\\setup\\SKILL.md"
+            "[QUALITY-LOW] Description very long (471 chars, recommend 50-150) in skills\\ofbiz-assistant-deployment\\SKILL.md",
+            "[QUALITY-LOW] No '## Purpose' section in skills\\ofbiz-assistant-deployment\\SKILL.md",
+            "[QUALITY-LOW] No prerequisites/requirements documented in skills\\ofbiz-assistant-deployment\\SKILL.md",
+            "[QUALITY-LOW] No limitations documented in skills\\ofbiz-assistant-deployment\\SKILL.md",
+            "[QUALITY-LOW] No troubleshooting section documented in skills\\ofbiz-assistant-deployment\\SKILL.md"
           ],
           "additional_errors": [],
           "additional_warnings": [],
@@ -4349,9 +4080,9 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
             {
               "check_name": "quality_score",
               "status": "pass",
-              "message": "Score: 92.0/100 (Grade: A)",
+              "message": "Score: 93.8/100 (Grade: A)",
               "metadata": {
-                "overall_score": 92.0,
+                "overall_score": 93.8,
                 "grade": "A",
                 "skill_type": "guide-only"
               }
@@ -4360,33 +4091,14 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "findings": [
             {
               "category": "QUALITY",
-              "severity": "medium",
-              "check_name": "quality_correctness",
-              "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-              "file_path": "skills\\setup\\SKILL.md",
-              "line_number": null,
-              "line_content": null,
-              "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-              "location": "skills\\setup\\SKILL.md",
-              "confidence": "high",
-              "metadata": {
-                "dimension": "correctness",
-                "deduction": 5
-              },
-              "occurrences": 1,
-              "lines": [],
-              "issue_key": "edab93f5891e1467"
-            },
-            {
-              "category": "QUALITY",
               "severity": "low",
               "check_name": "quality_discoverability",
-              "message": "Description very long (450 chars, recommend 50-150)",
-              "file_path": "skills\\setup\\SKILL.md",
+              "message": "Description very long (471 chars, recommend 50-150)",
+              "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "line_number": null,
               "line_content": null,
               "suggestion": "Keep descriptions concise for progressive disclosure",
-              "location": "skills\\setup\\SKILL.md",
+              "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "confidence": "high",
               "metadata": {
                 "dimension": "discoverability",
@@ -4394,18 +4106,18 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               },
               "occurrences": 1,
               "lines": [],
-              "issue_key": "3de91fff819a8367"
+              "issue_key": "d35c405860151152"
             },
             {
               "category": "QUALITY",
               "severity": "low",
               "check_name": "quality_discoverability",
               "message": "No '## Purpose' section",
-              "file_path": "skills\\setup\\SKILL.md",
+              "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "line_number": null,
               "line_content": null,
               "suggestion": "Add purpose section to clarify use cases",
-              "location": "skills\\setup\\SKILL.md",
+              "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "confidence": "high",
               "metadata": {
                 "dimension": "discoverability",
@@ -4420,11 +4132,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               "severity": "low",
               "check_name": "quality_reliability",
               "message": "No prerequisites/requirements documented",
-              "file_path": "skills\\setup\\SKILL.md",
+              "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "line_number": null,
               "line_content": null,
               "suggestion": "Document dependencies, API keys, or setup needed",
-              "location": "skills\\setup\\SKILL.md",
+              "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "confidence": "high",
               "metadata": {
                 "dimension": "reliability",
@@ -4439,11 +4151,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               "severity": "low",
               "check_name": "quality_reliability",
               "message": "No limitations documented",
-              "file_path": "skills\\setup\\SKILL.md",
+              "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "line_number": null,
               "line_content": null,
               "suggestion": "Add '## Limitations' section with known issues/constraints",
-              "location": "skills\\setup\\SKILL.md",
+              "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "confidence": "high",
               "metadata": {
                 "dimension": "reliability",
@@ -4458,11 +4170,11 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
               "severity": "low",
               "check_name": "quality_reliability",
               "message": "No troubleshooting section documented",
-              "file_path": "skills\\setup\\SKILL.md",
+              "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "line_number": null,
               "line_content": null,
               "suggestion": "Add '## Troubleshooting' with Error/Cause/Solution patterns",
-              "location": "skills\\setup\\SKILL.md",
+              "location": "skills\\ofbiz-assistant-deployment\\SKILL.md",
               "confidence": "high",
               "metadata": {
                 "dimension": "reliability",
@@ -4494,26 +4206,19 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "findings": []
         }
       },
-      "issue_count": 10,
+      "issue_count": 6,
       "status": "fail",
       "quality": {
-        "overall_score": 92.0,
+        "overall_score": 93.8,
         "grade": "A",
         "skill_type": "guide-only",
-        "skill_name": "setup",
+        "skill_name": "ofbiz-assistant-deployment",
         "dimensions": {
           "correctness": {
-            "score": 95.0,
+            "score": 100.0,
             "weight": 0.35,
-            "issues_count": 1,
-            "issues": [
-              {
-                "severity": "warning",
-                "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-                "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-                "deduction": 5
-              }
-            ]
+            "issues_count": 0,
+            "issues": []
           },
           "discoverability": {
             "score": 90.0,
@@ -4522,7 +4227,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
             "issues": [
               {
                 "severity": "info",
-                "message": "Description very long (450 chars, recommend 50-150)",
+                "message": "Description very long (471 chars, recommend 50-150)",
                 "suggestion": "Keep descriptions concise for progressive disclosure",
                 "deduction": 5
               },
@@ -4567,15 +4272,15 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           }
         },
         "metrics": {
-          "total_tokens": 2048,
+          "total_tokens": 3214,
           "recommended_max_tokens": 5000,
-          "frontmatter_tokens": 407,
-          "instructions_tokens": 1638,
+          "frontmatter_tokens": 564,
+          "instructions_tokens": 2648,
           "script_count": 0,
           "has_examples": true,
           "has_error_handling": true,
           "has_frontmatter": true,
-          "has_instructions": false,
+          "has_instructions": true,
           "has_scripts": false,
           "has_lib_module": false
         }
@@ -4584,77 +4289,33 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
   },
   "top_issues": [
     {
-      "message": "Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment'",
-      "severity": "high",
-      "total_count": 1,
-      "skills_affected": [
-        "setup"
-      ],
-      "category": "SCHEMA",
-      "suggestion": "Either rename directory to 'ofbiz-assistant-deployment' or update frontmatter name to 'setup'",
-      "issue_key": "7368d84fd49457d1"
-    },
-    {
       "message": "Author must be of the form 'Name \u003cemail@host\u003e'",
       "severity": "high",
       "total_count": 1,
       "skills_affected": [
-        "setup"
+        "ofbiz-assistant-deployment"
       ],
       "category": "SCHEMA",
       "suggestion": "Use format: 'Full Name \u003cemail@example.com\u003e'",
       "issue_key": "4ac640202bee256b"
     },
     {
-      "message": "Missing recommended section: '## Instructions'",
-      "severity": "medium",
-      "total_count": 1,
-      "skills_affected": [
-        "setup"
-      ],
-      "category": "SCHEMA",
-      "suggestion": "Consider adding a '## Instructions' or '## Usage' section. Per agentskills.io the body format is unrestricted, so this is a convention nudge \u2014 it also gives the quality scorer a stable anchor for instruction-quality heuristics.",
-      "issue_key": "f46a7f5717ee7e07"
-    },
-    {
-      "message": "Missing recommended section: '## Examples'",
-      "severity": "medium",
-      "total_count": 1,
-      "skills_affected": [
-        "setup"
-      ],
-      "category": "SCHEMA",
-      "suggestion": "Consider adding a '## Examples' section. If examples are already inline under instructions, this can be skipped.",
-      "issue_key": "afaf20ec7a795e6a"
-    },
-    {
-      "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-      "severity": "medium",
-      "total_count": 1,
-      "skills_affected": [
-        "setup"
-      ],
-      "category": "QUALITY",
-      "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-      "issue_key": "edab93f5891e1467"
-    },
-    {
-      "message": "Description very long (450 chars, recommend 50-150)",
+      "message": "Description very long (471 chars, recommend 50-150)",
       "severity": "low",
       "total_count": 1,
       "skills_affected": [
-        "setup"
+        "ofbiz-assistant-deployment"
       ],
       "category": "QUALITY",
       "suggestion": "Keep descriptions concise for progressive disclosure",
-      "issue_key": "3de91fff819a8367"
+      "issue_key": "d35c405860151152"
     },
     {
       "message": "No '## Purpose' section",
       "severity": "low",
       "total_count": 1,
       "skills_affected": [
-        "setup"
+        "ofbiz-assistant-deployment"
       ],
       "category": "QUALITY",
       "suggestion": "Add purpose section to clarify use cases",
@@ -4665,7 +4326,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "severity": "low",
       "total_count": 1,
       "skills_affected": [
-        "setup"
+        "ofbiz-assistant-deployment"
       ],
       "category": "QUALITY",
       "suggestion": "Document dependencies, API keys, or setup needed",
@@ -4676,7 +4337,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "severity": "low",
       "total_count": 1,
       "skills_affected": [
-        "setup"
+        "ofbiz-assistant-deployment"
       ],
       "category": "QUALITY",
       "suggestion": "Add '## Limitations' section with known issues/constraints",
@@ -4687,7 +4348,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "severity": "low",
       "total_count": 1,
       "skills_affected": [
-        "setup"
+        "ofbiz-assistant-deployment"
       ],
       "category": "QUALITY",
       "suggestion": "Add '## Troubleshooting' with Error/Cause/Solution patterns",
@@ -4699,36 +4360,29 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "author": "Unknown",
       "items": [
         {
-          "name": "setup",
+          "name": "ofbiz-assistant-deployment",
           "passed": false,
-          "issue_count": 10
+          "issue_count": 6
         }
       ],
       "total_items": 1,
       "passed_count": 0,
       "failed_count": 1,
-      "total_issues": 10
+      "total_issues": 6
     }
   ],
   "quality_scores": {
-    "setup": {
-      "overall_score": 92.0,
+    "ofbiz-assistant-deployment": {
+      "overall_score": 93.8,
       "grade": "A",
       "skill_type": "guide-only",
-      "skill_name": "setup",
+      "skill_name": "ofbiz-assistant-deployment",
       "dimensions": {
         "correctness": {
-          "score": 95.0,
+          "score": 100.0,
           "weight": 0.35,
-          "issues_count": 1,
-          "issues": [
-            {
-              "severity": "warning",
-              "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-              "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-              "deduction": 5
-            }
-          ]
+          "issues_count": 0,
+          "issues": []
         },
         "discoverability": {
           "score": 90.0,
@@ -4737,7 +4391,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
           "issues": [
             {
               "severity": "info",
-              "message": "Description very long (450 chars, recommend 50-150)",
+              "message": "Description very long (471 chars, recommend 50-150)",
               "suggestion": "Keep descriptions concise for progressive disclosure",
               "deduction": 5
             },
@@ -4782,15 +4436,15 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
         }
       },
       "metrics": {
-        "total_tokens": 2048,
+        "total_tokens": 3214,
         "recommended_max_tokens": 5000,
-        "frontmatter_tokens": 407,
-        "instructions_tokens": 1638,
+        "frontmatter_tokens": 564,
+        "instructions_tokens": 2648,
         "script_count": 0,
         "has_examples": true,
         "has_error_handling": true,
         "has_frontmatter": true,
-        "has_instructions": false,
+        "has_instructions": true,
         "has_scripts": false,
         "has_lib_module": false
       }
@@ -4807,8 +4461,8 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
     ],
     "blocking": {
       "critical": 0,
-      "high": 2,
-      "medium": 3,
+      "high": 1,
+      "medium": 0,
       "low": 5
     },
     "advisory": {
@@ -4817,7 +4471,7 @@ details.check-result>summary{cursor:pointer;list-style:none;margin-bottom:0}deta
       "medium": 0,
       "low": 0
     },
-    "blocking_findings": 2,
+    "blocking_findings": 1,
     "would_block": true
   },
   "publication": {

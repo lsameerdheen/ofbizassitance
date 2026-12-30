@@ -8,19 +8,19 @@
   "total_validators": 12,
   "total_skipped": 0,
   "total_advisory_skipped": 0,
-  "total_errors": 3,
-  "total_warnings": 11,
+  "total_errors": 2,
+  "total_warnings": 8,
   "severity_counts": {
     "critical": 0,
-    "high": 2,
-    "medium": 3,
+    "high": 1,
+    "medium": 0,
     "low": 5
   },
   "skills": [
     {
-      "name": "setup",
+      "name": "ofbiz-assistant-deployment",
       "passed": false,
-      "issue_count": 10
+      "issue_count": 6
     }
   ],
   "contributors": [
@@ -28,15 +28,15 @@
       "author": "Unknown",
       "items": [
         {
-          "name": "setup",
+          "name": "ofbiz-assistant-deployment",
           "passed": false,
-          "issue_count": 10
+          "issue_count": 6
         }
       ],
       "total_items": 1,
       "passed_count": 0,
       "failed_count": 1,
-      "total_issues": 10
+      "total_issues": 6
     }
   ],
   "results": [
@@ -50,61 +50,21 @@
       "incomplete_scans": [],
       "summary": {
         "files_scanned": 0,
-        "checks_performed": 7,
-        "errors": 2,
-        "warnings": 3,
+        "checks_performed": 10,
+        "errors": 1,
+        "warnings": 1,
         "critical_count": 0,
-        "high_count": 2,
-        "medium_count": 2,
+        "high_count": 1,
+        "medium_count": 0,
         "low_count": 0
       },
       "findings": [
         {
           "category": "SCHEMA",
-          "severity": "medium",
-          "check_name": "body_recommended_section",
-          "message": "Missing recommended section: '## Instructions'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Consider adding a '## Instructions' or '## Usage' section. Per agentskills.io the body format is unrestricted, so this is a convention nudge \u2014 it also gives the quality scorer a stable anchor for instruction-quality heuristics.",
-          "metadata": {
-            "missing_section": "## Instructions"
-          }
-        },
-        {
-          "category": "SCHEMA",
-          "severity": "medium",
-          "check_name": "body_recommended_section",
-          "message": "Missing recommended section: '## Examples'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Consider adding a '## Examples' section. If examples are already inline under instructions, this can be skipped.",
-          "metadata": {
-            "missing_section": "## Examples"
-          }
-        },
-        {
-          "category": "SCHEMA",
-          "severity": "high",
-          "check_name": "name_consistency",
-          "message": "Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Either rename directory to 'ofbiz-assistant-deployment' or update frontmatter name to 'setup'",
-          "metadata": {
-            "directory_name": "setup",
-            "frontmatter_name": "ofbiz-assistant-deployment"
-          }
-        },
-        {
-          "category": "SCHEMA",
           "severity": "high",
           "check_name": "author_format",
           "message": "Author must be of the form 'Name <email@host>'",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": "author: ameersoftware",
           "suggestion": "Use format: 'Full Name <email@example.com>'",
@@ -121,33 +81,33 @@
           "check": "manifest_exists",
           "message": "Found skill manifest: SKILL.md",
           "metadata": {
-            "file_path": "skills\\setup\\SKILL.md"
+            "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md"
           }
         },
         {
           "check": "frontmatter_valid",
           "message": "Valid frontmatter for skill 'ofbiz-assistant-deployment'",
           "metadata": {
-            "description_length": 450
+            "description_length": 471
           }
         },
         {
           "check": "folder_hierarchy",
-          "message": "Valid general skill structure: skills/setup/",
+          "message": "Valid general skill structure: skills/ofbiz-assistant-deployment/",
           "metadata": null
         },
         {
           "check": "naming_convention",
-          "message": "Folder name 'setup' follows kebab-case convention",
+          "message": "Folder name 'ofbiz-assistant-deployment' follows kebab-case convention",
           "metadata": {
-            "name_length": 5
+            "name_length": 26
           }
         },
         {
           "check": "line_count",
-          "message": "SKILL.md within line limit (202/500)",
+          "message": "SKILL.md within line limit (303/500)",
           "metadata": {
-            "line_count": 202,
+            "line_count": 303,
             "limit": 500
           }
         },
@@ -157,29 +117,44 @@
           "metadata": null
         },
         {
+          "check": "body_recommended_section",
+          "message": "Found recommended section: '## Instructions' (or '## Usage')",
+          "metadata": null
+        },
+        {
+          "check": "body_recommended_section",
+          "message": "Found recommended section: '## Examples'",
+          "metadata": null
+        },
+        {
           "check": "optional_files",
           "message": "Skill directory contains only expected files",
+          "metadata": null
+        },
+        {
+          "check": "name_consistency",
+          "message": "Directory name matches frontmatter: 'ofbiz-assistant-deployment'",
           "metadata": null
         }
       ],
       "legacy": {
         "errors": [
-          "[SCHEMA-HIGH] Directory name 'setup' doesn't match frontmatter name 'ofbiz-assistant-deployment' in skills\\setup\\SKILL.md",
-          "[SCHEMA-HIGH] Author must be of the form 'Name <email@host>' in skills\\setup\\SKILL.md"
+          "[SCHEMA-HIGH] Author must be of the form 'Name <email@host>' in skills\\ofbiz-assistant-deployment\\SKILL.md"
         ],
         "warnings": [
-          "[SCHEMA-MEDIUM] Missing recommended section: '## Instructions' in skills\\setup\\SKILL.md",
-          "[SCHEMA-MEDIUM] Missing recommended section: '## Examples' in skills\\setup\\SKILL.md",
           "Workflow scope: llm skipped. No LLM provider configured; set SKILL_EVAL_LLM_PROVIDER and its API key to include LLM checks."
         ],
         "messages": [
           "[OK] manifest_exists: Found skill manifest: SKILL.md",
           "[OK] frontmatter_valid: Valid frontmatter for skill 'ofbiz-assistant-deployment'",
-          "[OK] folder_hierarchy: Valid general skill structure: skills/setup/",
-          "[OK] naming_convention: Folder name 'setup' follows kebab-case convention",
-          "[OK] line_count: SKILL.md within line limit (202/500)",
+          "[OK] folder_hierarchy: Valid general skill structure: skills/ofbiz-assistant-deployment/",
+          "[OK] naming_convention: Folder name 'ofbiz-assistant-deployment' follows kebab-case convention",
+          "[OK] line_count: SKILL.md within line limit (303/500)",
           "[OK] body_heading: Body contains a top-level heading",
-          "[OK] optional_files: Skill directory contains only expected files"
+          "[OK] body_recommended_section: Found recommended section: '## Instructions' (or '## Usage')",
+          "[OK] body_recommended_section: Found recommended section: '## Examples'",
+          "[OK] optional_files: Skill directory contains only expected files",
+          "[OK] name_consistency: Directory name matches frontmatter: 'ofbiz-assistant-deployment'"
         ]
       },
       "gating": {
@@ -187,8 +162,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -250,8 +225,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -311,8 +286,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -382,8 +357,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -447,8 +422,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -514,8 +489,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -571,8 +546,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -664,8 +639,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -725,8 +700,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -788,8 +763,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -823,33 +798,19 @@
         "files_scanned": 0,
         "checks_performed": 1,
         "errors": 0,
-        "warnings": 6,
+        "warnings": 5,
         "critical_count": 0,
         "high_count": 0,
-        "medium_count": 1,
+        "medium_count": 0,
         "low_count": 5
       },
       "findings": [
         {
           "category": "QUALITY",
-          "severity": "medium",
-          "check_name": "quality_correctness",
-          "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-          "file_path": "skills\\setup\\SKILL.md",
-          "line_number": null,
-          "line_content": null,
-          "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-          "metadata": {
-            "dimension": "correctness",
-            "deduction": 5
-          }
-        },
-        {
-          "category": "QUALITY",
           "severity": "low",
           "check_name": "quality_discoverability",
-          "message": "Description very long (450 chars, recommend 50-150)",
-          "file_path": "skills\\setup\\SKILL.md",
+          "message": "Description very long (471 chars, recommend 50-150)",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Keep descriptions concise for progressive disclosure",
@@ -863,7 +824,7 @@
           "severity": "low",
           "check_name": "quality_discoverability",
           "message": "No '## Purpose' section",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Add purpose section to clarify use cases",
@@ -877,7 +838,7 @@
           "severity": "low",
           "check_name": "quality_reliability",
           "message": "No prerequisites/requirements documented",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Document dependencies, API keys, or setup needed",
@@ -891,7 +852,7 @@
           "severity": "low",
           "check_name": "quality_reliability",
           "message": "No limitations documented",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Add '## Limitations' section with known issues/constraints",
@@ -905,7 +866,7 @@
           "severity": "low",
           "check_name": "quality_reliability",
           "message": "No troubleshooting section documented",
-          "file_path": "skills\\setup\\SKILL.md",
+          "file_path": "skills\\ofbiz-assistant-deployment\\SKILL.md",
           "line_number": null,
           "line_content": null,
           "suggestion": "Add '## Troubleshooting' with Error/Cause/Solution patterns",
@@ -918,9 +879,9 @@
       "success_details": [
         {
           "check": "quality_score",
-          "message": "Score: 92.0/100 (Grade: A)",
+          "message": "Score: 93.8/100 (Grade: A)",
           "metadata": {
-            "overall_score": 92.0,
+            "overall_score": 93.8,
             "grade": "A",
             "skill_type": "guide-only"
           }
@@ -929,35 +890,27 @@
       "legacy": {
         "errors": [],
         "warnings": [
-          "[QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags' in skills\\setup\\SKILL.md",
-          "[QUALITY-LOW] Description very long (450 chars, recommend 50-150) in skills\\setup\\SKILL.md",
-          "[QUALITY-LOW] No '## Purpose' section in skills\\setup\\SKILL.md",
-          "[QUALITY-LOW] No prerequisites/requirements documented in skills\\setup\\SKILL.md",
-          "[QUALITY-LOW] No limitations documented in skills\\setup\\SKILL.md",
-          "[QUALITY-LOW] No troubleshooting section documented in skills\\setup\\SKILL.md"
+          "[QUALITY-LOW] Description very long (471 chars, recommend 50-150) in skills\\ofbiz-assistant-deployment\\SKILL.md",
+          "[QUALITY-LOW] No '## Purpose' section in skills\\ofbiz-assistant-deployment\\SKILL.md",
+          "[QUALITY-LOW] No prerequisites/requirements documented in skills\\ofbiz-assistant-deployment\\SKILL.md",
+          "[QUALITY-LOW] No limitations documented in skills\\ofbiz-assistant-deployment\\SKILL.md",
+          "[QUALITY-LOW] No troubleshooting section documented in skills\\ofbiz-assistant-deployment\\SKILL.md"
         ],
         "messages": [
-          "[OK] quality_score: Score: 92.0/100 (Grade: A)"
+          "[OK] quality_score: Score: 93.8/100 (Grade: A)"
         ]
       },
       "quality": {
-        "overall_score": 92.0,
+        "overall_score": 93.8,
         "grade": "A",
         "skill_type": "guide-only",
-        "skill_name": "setup",
+        "skill_name": "ofbiz-assistant-deployment",
         "dimensions": {
           "correctness": {
-            "score": 95.0,
+            "score": 100.0,
             "weight": 0.35,
-            "issues_count": 1,
-            "issues": [
-              {
-                "severity": "warning",
-                "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-                "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-                "deduction": 5
-              }
-            ]
+            "issues_count": 0,
+            "issues": []
           },
           "discoverability": {
             "score": 90.0,
@@ -966,7 +919,7 @@
             "issues": [
               {
                 "severity": "info",
-                "message": "Description very long (450 chars, recommend 50-150)",
+                "message": "Description very long (471 chars, recommend 50-150)",
                 "suggestion": "Keep descriptions concise for progressive disclosure",
                 "deduction": 5
               },
@@ -1011,15 +964,15 @@
           }
         },
         "metrics": {
-          "total_tokens": 2048,
+          "total_tokens": 3214,
           "recommended_max_tokens": 5000,
-          "frontmatter_tokens": 407,
-          "instructions_tokens": 1638,
+          "frontmatter_tokens": 564,
+          "instructions_tokens": 2648,
           "script_count": 0,
           "has_examples": true,
           "has_error_handling": true,
           "has_frontmatter": true,
-          "has_instructions": false,
+          "has_instructions": true,
           "has_scripts": false,
           "has_lib_module": false
         }
@@ -1029,8 +982,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -1090,8 +1043,8 @@
         "blocking": true
       },
       "publication_target": {
-        "skill_name": "setup",
-        "skill_digest": "sha256:59aa1f70a6f8122a910a9554e99bcf28b373c274d0489527fdffc1c56bc13c0c",
+        "skill_name": "ofbiz-assistant-deployment",
+        "skill_digest": "sha256:d25931cce2a7ff096233d44cead505a7e7508e3abadcd776193331c19ec924cf",
         "skill_digest_algorithm": "skill-evaluator-source-tree/2"
       },
       "publication_evidence": {
@@ -1188,23 +1141,16 @@
   },
   "quality_summary": [
     {
-      "overall_score": 92.0,
+      "overall_score": 93.8,
       "grade": "A",
       "skill_type": "guide-only",
-      "skill_name": "setup",
+      "skill_name": "ofbiz-assistant-deployment",
       "dimensions": {
         "correctness": {
-          "score": 95.0,
+          "score": 100.0,
           "weight": 0.35,
-          "issues_count": 1,
-          "issues": [
-            {
-              "severity": "warning",
-              "message": "SKILL_SPEC recommended field missing: 'metadata.tags'",
-              "suggestion": "Add 'tags' under metadata: \u2014 Categorization tags (under metadata:, list of 1-5 items)",
-              "deduction": 5
-            }
-          ]
+          "issues_count": 0,
+          "issues": []
         },
         "discoverability": {
           "score": 90.0,
@@ -1213,7 +1159,7 @@
           "issues": [
             {
               "severity": "info",
-              "message": "Description very long (450 chars, recommend 50-150)",
+              "message": "Description very long (471 chars, recommend 50-150)",
               "suggestion": "Keep descriptions concise for progressive disclosure",
               "deduction": 5
             },
@@ -1258,19 +1204,19 @@
         }
       },
       "metrics": {
-        "total_tokens": 2048,
+        "total_tokens": 3214,
         "recommended_max_tokens": 5000,
-        "frontmatter_tokens": 407,
-        "instructions_tokens": 1638,
+        "frontmatter_tokens": 564,
+        "instructions_tokens": 2648,
         "script_count": 0,
         "has_examples": true,
         "has_error_handling": true,
         "has_frontmatter": true,
-        "has_instructions": false,
+        "has_instructions": true,
         "has_scripts": false,
         "has_lib_module": false
       }
     }
   ],
-  "generated_at": "2026-12-30T06:08:47.904580+00:00"
+  "generated_at": "2026-12-30T06:54:56.284281+00:00"
 }

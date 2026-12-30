@@ -5,13 +5,14 @@ description: >
   user asks to deploy, verify, restart, containerize, or roll back any OFBiz
   Assistant component (OFBiz ERP, PostgreSQL, llama decision server,
   ofbiz-mcp, ofbiz-knowledge, domain agents, assistant, ofbiz-agent-frontend,
-  LiteLLM proxy) to a Local Docker environment or OpenShift. Enforces platform
-  choice, approval gates for installs and git, secret hygiene, idempotency,
-  and per-task verification.
+  LiteLLM proxy) to a Local Docker environment or OpenShift. All source code
+  is cloned from GitHub repositories — never from local host paths. Enforces
+  platform choice, approval gates for installs and git, secret hygiene,
+  idempotency, and per-task verification.
 license: MIT
-version: 1.1.0
+version: 1.2.0
 metadata:
-  author: ameersoftware
+  author: ameerdeen@gmail.com
   owner: lsameerdheen
   domain: ofbiz-assistant
   platforms: [local-docker, openshift]
@@ -67,10 +68,17 @@ metadata:
     - "Containerize the ofbiz-mcp server and deploy to OpenShift"
     - "Roll back the last deployment"
   allowed-tools: Read, Write, Edit, Bash, Glob, Grep
-  references:
-    - repo: lsameerdheen/ofbizassitance@master
-    - repo: lsameerdheen/erp@MSM
-    - path: D:\workspace\ameersoftware\learning\java\apache\ofbiz\ofbiz-framework
+  repositories:
+    - name: erp
+      url: github.com/lsameerdheen/erp
+      branch: MSM
+      contents: OFBiz framework source (framework/, applications/, etc.)
+    - name: ofbizassitance
+      url: github.com/lsameerdheen/ofbizassitance
+      branch: master
+      contents: >-
+        agents/<domain>/, ofbiz-agent-frontend/, ofbiz-mcp/, ofbiz-knowledge/,
+        assistant/
 ---
 
 # SKILL: OFBiz Assistant Deployment Engineering
@@ -80,7 +88,7 @@ metadata:
 | Field | Value |
 |---|---|
 | **Name** | `ofbiz-assistant-deployment` |
-| **Version** | 1.1.0 |
+| **Version** | 1.2.0 |
 | **Author** | ameersoftware |
 | **Owner** | lsameerdheen |
 | **License** | MIT |
@@ -94,8 +102,8 @@ metadata:
 | **Approval gates** | install dependencies, git commit/push |
 | **Sections** | `## Instructions`, `## Examples` |
 | **Allowed tools** | Read, Write, Edit, Bash, Glob, Grep |
-| **Repos** | `lsameerdheen/ofbizassitance@master`, `lsameerdheen/erp@MSM` |
-| **Source path** | `D:\workspace\ameersoftware\learning\java\apache\ofbiz\ofbiz-framework` |
+| **Source repo (ERP)** | `github.com/lsameerdheen/erp` @ `MSM` |
+| **Source repo (Assistant)** | `github.com/lsameerdheen/ofbizassitance` @ `master` |
 
 ## 1. RULES (apply to every task)
 
@@ -128,11 +136,32 @@ metadata:
   `gradlew`, `java`, `node`, or `npm` on the host. All builds and runtimes
   happen inside containers. Host only runs `docker`, `docker compose`, and
   `git`.
+- **R10 – GitHub-only source:** All source code — OFBiz framework and all
+  assistant components — is cloned from the GitHub repositories listed in
+  §2. **Never** read, copy, build, or run source from a local host directory
+  (e.g., `D:\...`). Working directories hold only cloned repos, generated
+  Dockerfiles, compose files, manifests, and build outputs.
 
-## 2. PREREQUISITES CHECK (run first)
+## 2. SOURCE REPOSITORIES & PREREQUISITES
 
-**Common:** `git` available; repos accessible; `ofbiz-framework` source tree
-exists at `D:\workspace\ameersoftware\learning\java\apache\ofbiz\ofbiz-framework`.
+### 2.1 Source repositories (clone these; do not use local paths)
+
+| Repo | URL | Branch | Contents |
+|---|---|---|---|
+| **erp** | `github.com/lsameerdheen/erp` | `MSM` | OFBiz framework (`framework/`, `applications/`, `gradlew`, etc.) |
+| **ofbizassitance** | `github.com/lsameerdheen/ofbizassitance` | `master` | `agents/<domain>/`, `ofbiz-agent-frontend/`, `ofbiz-mcp/`, `ofbiz-knowledge/`, `assistant/` |
+
+Clone with `$GITHUB_PAT` over HTTPS (R4) into a fresh working directory, e.g.:
+
+    git clone -b MSM    https://x-access-token:$GITHUB_PAT@github.com/lsameerdheen/erp.git
+    git clone -b master https://x-access-token:$GITHUB_PAT@github.com/lsameerdheen/ofbizassitance.git
+
+Always `git pull --ff-only` before building so the deployment uses the latest
+committed source.
+
+### 2.2 Prerequisites check (run first)
+
+**Common:** `git` available; both repos accessible with `$GITHUB_PAT`.
 
 **If Local Docker:**
 - `docker` engine running; `docker compose` (v2) available.
@@ -152,8 +181,9 @@ change. Apply R5.
 *(used when Local Docker is selected, or cloud is not approved)*
 
 All components run as containers on a single Docker network. Create a
-dedicated deployment folder (e.g., `deploy/local/`) holding Dockerfiles,
-`docker-compose.yml`, and a git-ignored `.env` for secrets.
+dedicated working folder (e.g., `deploy/local/`) holding cloned repos,
+Dockerfiles, `docker-compose.yml`, and a git-ignored `.env` for secrets.
+Source comes from the GitHub repos in §2.1 (R10) — never from local paths.
 
 ### 3.1 PostgreSQL container
 - Service `postgres` from official `postgres` image.
@@ -162,13 +192,17 @@ dedicated deployment folder (e.g., `deploy/local/`) holding Dockerfiles,
   (UTF8, template0) and grants ALL to `ofbiz`.
 - Internal DNS name: `postgres:5432`.
 
-### 3.2 OFBiz ERP container
-- Build a Dockerfile that copies the `ofbiz-framework` source and runs
-  `gradlew cleanAll loadAll` during image build, and `gradlew ofbiz` as the
-  container entrypoint.
-- `entityengine.xml` datasources `localpostgres{,olap,tenant}` →
+### 3.2 OFBiz ERP container (built from `erp@MSM`)
+- Clone `lsameerdheen/erp@MSM` (§2.1) into the working directory.
+- Build a Dockerfile whose `COPY` source is the cloned repo. During image
+  build it runs `gradlew cleanAll loadAll`; the container entrypoint runs
+  `gradlew ofbiz`.
+- In the cloned repo, update `framework/entity/config/entityengine.xml`
+  datasources `localpostgres{,olap,tenant}` →
   `jdbc:postgresql://postgres:5432/<db>`, user `ofbiz` (password from
   `$OFBIZ_DB_PASSWORD`), matching the compose service name.
+  If this change is committed, show the diff and get approval (R3) before
+  pushing back to `erp@MSM`; otherwise apply it only inside the build context.
 - Expose HTTP/HTTPS ports on the compose network (e.g., `8080`, `8443`).
 - Depends on `postgres` (compose `depends_on` + healthcheck).
 
@@ -181,11 +215,12 @@ dedicated deployment folder (e.g., `deploy/local/`) holding Dockerfiles,
 - GPU access via compose `deploy.resources` / `--gpus` only if approved.
 - Smoke test a `choice`/`noul`/`score` request to `http://llama:9931`.
 
-### 3.4 Application containers
-For each of `ofbiz-mcp`, `ofbiz-knowledge`, `agents/<domain>/`, `assistant/`,
-`ofbiz-agent-frontend/`, `litellm-proxy/`:
-- Build a Docker image (multi-stage if a Dockerfile exists; otherwise
-  generate one for the runtime).
+### 3.4 Application containers (built from `ofbizassitance@master`)
+Clone `lsameerdheen/ofbizassitance@master` (§2.1) into the working directory.
+For each of `ofbiz-mcp/`, `ofbiz-knowledge/`, `agents/<domain>/`,
+`assistant/`, `ofbiz-agent-frontend/`, and a new `litellm-proxy/`:
+- Build a Docker image from the cloned repo folder (multi-stage if a
+  Dockerfile exists; otherwise generate one for the runtime).
 - Wire env vars to **compose service names**, e.g.:
   - `OFBIZ_MODE=remote`
   - `OFBIZ_BASE_URL=http://ofbiz:8080`
@@ -215,20 +250,22 @@ For each of `ofbiz-mcp`, `ofbiz-knowledge`, `agents/<domain>/`, `assistant/`,
 > environment variables (e.g., `$OC_TOKEN`, `$GITHUB_PAT`, `$NVIDIA_API_KEY`)
 > per R4. Commands show the variable name, not the value.
 
-### 4.1 Deployment 1 — OFBiz ERP server
+### 4.1 Deployment 1 — OFBiz ERP server (from `erp@MSM`)
 1. `oc login --token=$OC_TOKEN --server=$OC_SERVER`.
 2. Deploy PostgreSQL with external access. Create role `ofbiz/ofbiz`
    (password from `$OFBIZ_DB_PASSWORD`) and DBs `ofbiz`, `ofbizolap`,
    `ofbiztenant` (UTF8, template0); grant ALL.
-3. Update `...\framework\entity\config\entityengine.xml` datasources
+3. Clone `lsameerdheen/erp@MSM` (§2.1). In the clone, update
+   `framework/entity/config/entityengine.xml` datasources
    `localpostgres{,olap,tenant}` → `jdbc:postgresql://<host>/<db>`, user
-   `ofbiz`.
-4. Push `ofbiz-framework` to `lsameerdheen/erp@MSM` using `$GITHUB_PAT`
-   (R3 approval required before push).
-5. Deploy from the repo branch (containerized build of OFBiz); init with
-   `gradlew cleanAll loadAll` inside the build/deploy job.
-6. Run the OFBiz container.
-7. Verify the OFBiz endpoint and **record its external route** for later
+   `ofbiz`. If this change is committed, show the diff and get approval (R3)
+   before pushing back to `erp@MSM`; otherwise apply it only inside the build
+   context.
+4. Build the OFBiz container image from the cloned repo (or from the repo
+   branch in OpenShift). Init with `gradlew cleanAll loadAll` inside the
+   build/deploy job.
+5. Run the OFBiz container.
+6. Verify the OFBiz endpoint and **record its external route** for later
    tasks.
 
 ### 4.2 Deployment 1 verification — pod state
@@ -245,12 +282,12 @@ For each of `ofbiz-mcp`, `ofbiz-knowledge`, `agents/<domain>/`, `assistant/`,
 3. Smoke test with a `choice`/`noul`/`score` request and confirm the
    response.
 
-### 4.4 Deployment 3 — OFBiz Assistant components
+### 4.4 Deployment 3 — OFBiz Assistant components (from `ofbizassitance@master`)
 
 **4.4.1 Discovery (do NOT deploy yet)**
-- Clone `lsameerdheen/ofbizassitance@master`.
+- Clone `lsameerdheen/ofbizassitance@master` (§2.1).
 - List existing resources in the namespace.
-- Map top-level folders and report presence of:
+- Map top-level folders in the clone and report presence of:
   `agents/<domain>/`, `ofbiz-agent-frontend/`, `ofbiz-mcp/`,
   `ofbiz-knowledge/`, `assistant/`.
 - Report discovered agent domains.
@@ -262,7 +299,7 @@ For each of `ofbiz-mcp`, `ofbiz-knowledge`, `agents/<domain>/`, `assistant/`,
   probes, report Deployments/Services/Routes.
 
 **4.4.3 ofbiz-mcp server**
-- Modify `ofbiz-mcp` to read config from env vars:
+- In the cloned `ofbiz-mcp/`, modify config to read from env vars:
   `OFBIZ_MODE=local|remote`; when `remote`: `OFBIZ_BASE_URL`,
   `OFBIZ_USER`, `OFBIZ_PASSWORD`; when `local`: existing localhost
   defaults. Fail fast if `remote` and `OFBIZ_BASE_URL` is missing.
@@ -272,12 +309,12 @@ For each of `ofbiz-mcp`, `ofbiz-knowledge`, `agents/<domain>/`, `assistant/`,
 - Report the MCP route and confirm it reaches remote OFBiz.
 
 **4.4.4 ofbiz-knowledge MCP server**
-- Confirm `ofbiz-knowledge/` exists, containerize, deploy Deployment +
-  Service + Route, wire env vars to OFBiz and MCP server.
+- Confirm `ofbiz-knowledge/` exists in the clone, containerize, deploy
+  Deployment + Service + Route, wire env vars to OFBiz and MCP server.
 - Report the Knowledge MCP route.
 
 **4.4.5 assistant module**
-- Containerize `assistant/`.
+- Containerize `assistant/` from the clone.
 - Deploy with `OFBIZ_MODE=remote` and `OFBIZ_BASE_URL` pointing to the
   OFBiz route.
 - Commit & push using `$GITHUB_PAT` **only after R3 approval**.
@@ -291,7 +328,8 @@ For each of `ofbiz-mcp`, `ofbiz-knowledge`, `agents/<domain>/`, `assistant/`,
 - Report the frontend external Route URL.
 
 ### 4.5 LiteLLM proxy (for "super" agent models)
-1. Create `litellm-proxy/` with Dockerfile + `config.yaml`:
+1. In the `ofbizassitance` clone, create `litellm-proxy/` with Dockerfile +
+   `config.yaml`:
 
    ```yaml
    model_list:
