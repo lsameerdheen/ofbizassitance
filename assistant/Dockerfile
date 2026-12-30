@@ -1,7 +1,8 @@
-# Assistant module Dockerfile
+# OFBiz Assistant Dockerfile
 # Build context: repository root
 #   docker build -f assistant/Dockerfile -t ofbiz-assistant .
 
+# ---------- builder ----------
 FROM python:3.12-slim AS builder
 
 ENV PIP_NO_CACHE_DIR=1 \
@@ -9,14 +10,14 @@ ENV PIP_NO_CACHE_DIR=1 \
     PYTHONDONTWRITEBYTECODE=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential curl \
+        build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
 COPY assistant/requirements.txt ./requirements.txt
 RUN pip install --prefix=/install -r requirements.txt
 
-
+# ---------- runtime ----------
 FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -25,29 +26,36 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app \
     PORT=8087 \
     ASSISTANT_HOST=0.0.0.0 \
-    ASSISTANT_PORT=8087
+    ASSISTANT_PORT=8087 \
+    HANDOFF_OUTBOX=/app/assistant/outbox
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        curl \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd -m -u 10001 appuser
+RUN useradd -m -u 10001 appuser
 
 COPY --from=builder /install /usr/local
 
 WORKDIR /app
-# Copy only the assistant module (self-contained). Optional knowledge is mounted/copied if needed.
-COPY --chown=appuser:appuser assistant/ /app/assistant/
 
-# Optional: include local OFBiz knowledge/skills for context enrichment when present in build context
-# (safe if directories exist; docker build will fail if missing, so keep them out by default)
+# Copy only the self-contained assistant runtime modules (exclude tests, scratch files, outbox)
+COPY --chown=appuser:appuser \
+    assistant/__init__.py \
+    assistant/config.py \
+    assistant/ofbiz_client.py \
+    assistant/ofbizassistant.py \
+    assistant/systemoneclient.py \
+    assistant/systemonedecision.py \
+    /app/assistant/
 
-RUN mkdir -p /app/assistant/outbox && chown -R appuser:appuser /app/assistant/outbox
+# Local OFBiz knowledge used by _load_local_knowledge to enrich System One decisions.
+# Optional at runtime (module degrades gracefully if absent), included here for richer routing.
+COPY --chown=appuser:appuser ofbiz-knowledge/ /app/ofbiz-knowledge/
+
+RUN mkdir -p /app/assistant/outbox && chown -R appuser:appuser /app/assistant
 
 USER appuser
 
 EXPOSE 8087
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 \
-    CMD python -c "import os,urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\",\"8087\")}/healthz', timeout=3).read()"
+    CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('ASSISTANT_PORT', os.environ.get('PORT', '8087')) + '/healthz', timeout=3).read()"
 
-CMD ["sh", "-c", "uvicorn assistant.ofbizassistant:app --host ${ASSISTANT_HOST:-0.0.0.0} --port ${PORT:-8087}"]
+CMD ["sh", "-c", "exec uvicorn assistant.ofbizassistant:app --host ${ASSISTANT_HOST:-0.0.0.0} --port ${ASSISTANT_PORT:-${PORT:-8087}}"]

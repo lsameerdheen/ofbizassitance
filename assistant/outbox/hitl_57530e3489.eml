@@ -1,0 +1,33 @@
+From: assistant@ofbiz.local
+To: support@ofbiz.local
+Subject: [OFBiz Assistant Handoff] fulfilment / escalate / priority=urgent
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+OFBiz Assistant Human-in-the-Loop Handoff
+
+Action ID: hitl_57530e3489
+Timestamp: 2026-12-30T05:51:58.020800+00:00
+User: admin
+Session: sess1
+Route: escalate
+Domain: fulfilment
+Action: escalate
+Priority: urgent
+Confidence: 0.92
+Sentiment/Scores: {"sentiment": {"emotional_intensity": 0.9, "wants_human": f=
+alse, "prior_failure": false}, "scores": {"urgency": 0.9, "ambiguity": 0.2, "=
+complexity": 0.6}}
+
+User query:
+I am deeply disappointed with the shipment delay for order #10024. Your syste=
+m says I can click here to initiate a return, but I am NOT asking for a refun=
+d yet. I just want to know if my replacement parts can be expedited, although=
+ if that is impossible, I might have to cancel the entire contract entirely. =
+Please advise immediately.
+
+Requested next step:
+- Human review required. Reply with guidance or decision.
+- To continue in assistant, provide user_decision and action_id=3Dhitl_57530e=
+3489 to /chat.

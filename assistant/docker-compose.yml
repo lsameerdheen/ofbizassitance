@@ -1,37 +1,52 @@
-# Optional standalone compose for the assistant module.
-# Run from repo root:
+# Standalone compose for the self-contained OFBiz assistant module.
+# Build context is the repository root so `ofbiz-knowledge` can be included.
+#
+# From repo root:
 #   docker compose -f assistant/docker-compose.yml up --build
+# Or from assistant/ directory:
+#   docker compose up --build
+
+name: ofbiz-assistant
 
 services:
   ofbiz-assistant:
     build:
       context: ..
       dockerfile: assistant/Dockerfile
+    image: ofbiz-assistant:latest
     container_name: ofbiz-assistant
     init: true
+    restart: unless-stopped
     environment:
       PORT: "8087"
       ASSISTANT_HOST: "0.0.0.0"
       ASSISTANT_PORT: "8087"
-      # OFBiz (reuse existing project env names)
-      OFBIZ_BASE_URL: ${OFBIZ_BASE_URL:-https://localhost:8443}
+      # OFBiz (reuses existing project env names; paths derive from OFBIZ_MODE in config.py)
+      OFBIZ_MODE: ${OFBIZ_MODE:-local}
+      OFBIZ_BASE_URL: ${OFBIZ_BASE_URL:-https://host.docker.internal:8443}
       OFBIZ_USER: ${OFBIZ_USER:-admin}
       OFBIZ_USERNAME: ${OFBIZ_USERNAME:-admin}
       OFBIZ_PASSWORD: ${OFBIZ_PASSWORD:-ofbiz}
-      OFBIZ_TOKEN_PATH: ${OFBIZ_TOKEN_PATH:-/rest/auth/token}
-      OFBIZ_EXECUTE_PATH: ${OFBIZ_EXECUTE_PATH:-/rest/services/executeAnyOfbizService}
+      OFBIZ_TIMEOUT: ${OFBIZ_TIMEOUT:-60}
       OFBIZ_VERIFY_SSL: ${OFBIZ_VERIFY_SSL:-false}
-      # System One decision model
+      # System One decision model (running on host by default)
       SYSTEMONE_API_URL: ${SYSTEMONE_API_URL:-http://host.docker.internal:9931/v1/systemone}
-      SYSTEMONE_API_KEY: ${SYSTEMONE_API_KEY:-your-api-key-here}
+      SYSTEMONE_API_KEY: ${SYSTEMONE_API_KEY:-sk-1234567890}
       SYSTEMONE_MODEL: ${SYSTEMONE_MODEL:-laya}
       SYSTEMONE_TIMEOUT: ${SYSTEMONE_TIMEOUT:-120}
-      # Human handoff
+      # Human handoff (writes .eml to mounted volume unless SMTP_HOST is set)
       HANDOFF_EMAIL_TO: ${HANDOFF_EMAIL_TO:-support@ofbiz.local}
       HANDOFF_EMAIL_FROM: ${HANDOFF_EMAIL_FROM:-assistant@ofbiz.local}
       HANDOFF_OUTBOX: /app/assistant/outbox
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_TLS: ${SMTP_TLS:-true}
     ports:
       - "8087:8087"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - assistant-outbox:/app/assistant/outbox
     healthcheck:

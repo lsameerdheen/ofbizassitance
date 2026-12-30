@@ -10,6 +10,4 @@ outbox/
 .env.*
 *.log
 tests/
-skills/
-README.md
 ofbizassitant copy.py

@@ -1,0 +1,28 @@
+From: assistant@ofbiz.local
+To: support@ofbiz.local
+Subject: [OFBiz Assistant Handoff] fulfilment / escalate / priority=urgent
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+OFBiz Assistant Human-in-the-Loop Handoff
+
+Action ID: hitl_b3f614d3af
+Timestamp: 2026-12-30T05:51:58.058668+00:00
+User: admin
+Session: s1
+Route: escalate
+Domain: fulfilment
+Action: escalate
+Priority: urgent
+Confidence: 0.90
+Sentiment/Scores: {"sentiment": {"emotional_intensity": 0.9}, "scores": {"urg=
+ency": 0.9}}
+
+User query:
+angry delay
+
+Requested next step:
+- Human review required. Reply with guidance or decision.
+- To continue in assistant, provide user_decision and action_id=3Dhitl_b3f614=
+d3af to /chat.

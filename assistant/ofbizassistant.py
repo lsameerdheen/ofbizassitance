@@ -15,6 +15,7 @@ import smtplib
 import uuid
 from datetime import datetime, timezone
 from email.message import EmailMessage
+import re
 from pathlib import Path
 from typing import Annotated, Any, Optional
 
@@ -420,10 +421,25 @@ def _safe_decide(user_text: str, memory_digest: str = "", ofbiz_knowledge: str =
         return decide(user_text, memory_digest=memory_digest, ofbiz_knowledge=ofbiz_knowledge)
     except Exception as e:
         text = user_text.lower()
-        domain = "finance" if any(k in text for k in ["invoice", "payment", "ar", "ap", "refund", "return", "credit"]) else ("quote" if "quote" in text else "fulfilment")
-        action = "cancel" if "cancel" in text else "read"
-        wants_human = any(k in text for k in ["human", "agent", "representative", "speak to"])
-        angry = any(k in text for k in ["disappointed", "angry", "unacceptable", "immediately", "complaint"])
+
+        def _has(*patterns: str) -> bool:
+            return any(re.search(p, text) for p in patterns)
+
+        # Match whole words so short tokens like "ar"/"ap" don't match "parts"/"disappointed".
+        finance_hit = _has(r"\binvoices?\b", r"\bpayments?\b", r"\bars?\b", r"\baps?\b", r"\brefunds?\b", r"\breturns?\b", r"\bcredit\b", r"\breceivables?\b", r"\bpayables?\b")
+        fulfilment_hit = _has(r"\borders?\b", r"\bshipments?\b", r"\bshipping\b", r"\bdelivery\b", r"\bdispatch\b", r"\binventory\b", r"\bback\s*orders?\b", r"\bstock\b", r"\bwarehouse\b", r"\bexpedite\w*\b", r"\breplacement\b")
+        quote_hit = _has(r"\bquotes?\b")
+        if fulfilment_hit and not _has(r"\bars?\b", r"\baps?\b", r"\binvoices?\b", r"\bpayments?\b", r"\breceivables?\b", r"\bpayables?\b"):
+            domain = "fulfilment"
+        elif finance_hit:
+            domain = "finance"
+        elif quote_hit:
+            domain = "quote"
+        else:
+            domain = "fulfilment"
+        action = "cancel" if _has(r"\bcancel\w*\b") else "read"
+        wants_human = _has(r"\bhuman\b", r"\bagent\b", r"\brepresentative\b", r"\bspeak to\b")
+        angry = _has(r"\bdisappointed\b", r"\bangry\b", r"\bunacceptable\b", r"\bimmediately\b", r"\bcomplaint\b")
         needs_human = wants_human or (angry and ("delay" in text or "cancel" in text or "contract" in text))
         d = RouteDecision(route="escalate" if needs_human else domain, priority="urgent" if angry else "normal",
                           needs_human=needs_human, confidence=0.4, domain=domain, action=action,

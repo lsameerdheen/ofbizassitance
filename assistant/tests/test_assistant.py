@@ -40,9 +40,20 @@ class TestAssistantAuth(unittest.TestCase):
 
 class TestDecisionAndController(unittest.TestCase):
     def test_safe_decide_fallback_detects_angry_delay(self):
-        d = _safe_decide("I am deeply disappointed with the shipment delay for order #10024. I might cancel the entire contract.")
+        with patch("assistant.ofbizassistant.decide", side_effect=ConnectionError("system one offline")):
+            d = _safe_decide("I am deeply disappointed with the shipment delay for order #10024. I might cancel the entire contract.")
         self.assertTrue(d.needs_human or d.route == "escalate")
         self.assertEqual(d.domain, "fulfilment")
+
+    def test_safe_decide_fallback_word_boundaries(self):
+        # "disappointed" contains "ap" and "parts" contains "ar"; neither is finance.
+        with patch("assistant.ofbizassistant.decide", side_effect=ConnectionError("system one offline")):
+            d = _safe_decide("I am deeply disappointed with the delay. Can replacement parts be expedited or cancel the order?")
+        self.assertEqual(d.domain, "fulfilment")
+        # Explicit AR/AP query is finance even with "pending" or order mentions.
+        with patch("assistant.ofbizassistant.decide", side_effect=ConnectionError("system one offline")):
+            d2 = _safe_decide("List pending ARs and APs")
+        self.assertEqual(d2.domain, "finance")
 
     def test_controller_escalates_and_creates_email(self):
         decision = RouteDecision(route="escalate", needs_human=True, domain="fulfilment", action="escalate", priority="urgent",

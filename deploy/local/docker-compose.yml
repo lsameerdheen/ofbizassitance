@@ -1,0 +1,81 @@
+# Local Docker deployment of PostgreSQL + OFBiz ERP (skill v1.1.0 sections 3.1, 3.2, 3.5).
+# Host runs only `docker compose` / `docker` / `git` (R9). Secrets come from git-ignored `.env` (R4).
+# Usage (from this directory):
+#   docker compose up -d --build
+#   docker compose ps
+#   docker compose logs -f ofbiz
+
+name: ofbiz-local
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: ofbiz-local-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ofbiz
+      POSTGRES_DB: ofbiz
+      POSTGRES_PASSWORD: ${OFBIZ_DB_PASSWORD:?OFBIZ_DB_PASSWORD must be set in .env}
+    # Higher max_connections so OFBiz DBCP pools do not exhaust default 100 connections
+    command: ["postgres", "-c", "max_connections=500", "-c", "listen_addresses=*"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/01-ofbiz-init.sql:ro
+    # Internal DNS name postgres:5432 only; host 5432 is intentionally NOT published (no clash with host Postgres)
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ofbiz -d ofbiz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - ofbiz-local
+
+  ofbiz:
+    build:
+      context: ${OFBIZ_SOURCE_DIR:?OFBIZ_SOURCE_DIR must be set in .env}
+      dockerfile: ${OFBIZ_DOCKERFILE:?OFBIZ_DOCKERFILE must be set in .env}
+      additional_contexts:
+        deployfiles: .
+    container_name: ofbiz-local-erp
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      OFBIZ_POSTGRES_HOST: postgres
+      OFBIZ_POSTGRES_PORT: "5432"
+      OFBIZ_DB_USER: ofbiz
+      OFBIZ_DB_PASSWORD: ${OFBIZ_DB_PASSWORD:?OFBIZ_DB_PASSWORD must be set in .env}
+      OFBIZ_ADMIN_PASSWORD: ${OFBIZ_PASSWORD:-ofbiz}
+      OFBIZ_FORCE_LOAD_DATA: ${OFBIZ_FORCE_LOAD_DATA:-0}
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US"
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - ofbiz-runtime:/ofbiz/runtime
+    healthcheck:
+      test: ["CMD-SHELL", "curl -ks --max-time 5 -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/ | grep -Eq '200|302|401|403' || curl -s --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/ | grep -Eq '200|302|401|403'"]
+      interval: 20s
+      timeout: 10s
+      retries: 30
+      start_period: 900s
+      start_interval: 15s
+    stop_grace_period: 90s
+    networks:
+      - ofbiz-local
+
+volumes:
+  pgdata:
+    name: ofbiz-local-pgdata
+  ofbiz-runtime:
+    name: ofbiz-local-runtime
+
+networks:
+  ofbiz-local:
+    name: ofbiz-local
+    driver: bridge
