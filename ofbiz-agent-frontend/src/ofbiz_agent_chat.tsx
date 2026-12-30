@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 const AGENT_DOMAINS = {
-  orders: { label: 'Orders', port: 8089 },
+  orders: { label: 'Orders', port: 8087 },
   accounting: { label: 'Accounting', port: 8091 },
   shipment: { label: 'Shipment', port: 8092 },
   facility_inventory: { label: 'Facility & Inventory', port: 8093 },

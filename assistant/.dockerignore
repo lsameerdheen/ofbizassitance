@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.deepeval/
+outbox/
+*.eml
+.env
+.env.*
+*.log
+tests/
+skills/
+README.md
+ofbizassitant copy.py

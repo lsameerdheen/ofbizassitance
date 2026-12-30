@@ -1,0 +1,45 @@
+# Optional standalone compose for the assistant module.
+# Run from repo root:
+#   docker compose -f assistant/docker-compose.yml up --build
+
+services:
+  ofbiz-assistant:
+    build:
+      context: ..
+      dockerfile: assistant/Dockerfile
+    container_name: ofbiz-assistant
+    init: true
+    environment:
+      PORT: "8087"
+      ASSISTANT_HOST: "0.0.0.0"
+      ASSISTANT_PORT: "8087"
+      # OFBiz (reuse existing project env names)
+      OFBIZ_BASE_URL: ${OFBIZ_BASE_URL:-https://localhost:8443}
+      OFBIZ_USER: ${OFBIZ_USER:-admin}
+      OFBIZ_USERNAME: ${OFBIZ_USERNAME:-admin}
+      OFBIZ_PASSWORD: ${OFBIZ_PASSWORD:-ofbiz}
+      OFBIZ_TOKEN_PATH: ${OFBIZ_TOKEN_PATH:-/rest/auth/token}
+      OFBIZ_EXECUTE_PATH: ${OFBIZ_EXECUTE_PATH:-/rest/services/executeAnyOfbizService}
+      OFBIZ_VERIFY_SSL: ${OFBIZ_VERIFY_SSL:-false}
+      # System One decision model
+      SYSTEMONE_API_URL: ${SYSTEMONE_API_URL:-http://host.docker.internal:9931/v1/systemone}
+      SYSTEMONE_API_KEY: ${SYSTEMONE_API_KEY:-your-api-key-here}
+      SYSTEMONE_MODEL: ${SYSTEMONE_MODEL:-laya}
+      SYSTEMONE_TIMEOUT: ${SYSTEMONE_TIMEOUT:-120}
+      # Human handoff
+      HANDOFF_EMAIL_TO: ${HANDOFF_EMAIL_TO:-support@ofbiz.local}
+      HANDOFF_EMAIL_FROM: ${HANDOFF_EMAIL_FROM:-assistant@ofbiz.local}
+      HANDOFF_OUTBOX: /app/assistant/outbox
+    ports:
+      - "8087:8087"
+    volumes:
+      - assistant-outbox:/app/assistant/outbox
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8087/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+volumes:
+  assistant-outbox:

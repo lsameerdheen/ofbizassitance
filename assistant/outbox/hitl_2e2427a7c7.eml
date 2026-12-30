@@ -1,0 +1,30 @@
+From: assistant@ofbiz.local
+To: support@ofbiz.local
+Subject: [OFBiz Assistant Handoff] fulfilment / escalate / priority=urgent
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+OFBiz Assistant Human-in-the-Loop Handoff
+
+Action ID: hitl_2e2427a7c7
+Timestamp: 2026-12-30T05:24:27.421581+00:00
+User: admin
+Session:=20
+Route: escalate
+Domain: fulfilment
+Action: escalate
+Priority: urgent
+Confidence: 2.00
+Sentiment/Scores: {"sentiment": {"emotional_intensity": 2.0, "wants_human": t=
+rue, "prior_failure": false, "policy_exception": false}, "scores": {"complexi=
+ty": 2.0, "urgency": 1.0, "ambiguity": 1.0}}
+
+User query:
+I am angry and disappointed about order #10024 delay. I want human. cancel co=
+ntract if needed.
+
+Requested next step:
+- Human review required. Reply with guidance or decision.
+- To continue in assistant, provide user_decision and action_id=3Dhitl_2e2427=
+a7c7 to /chat.
