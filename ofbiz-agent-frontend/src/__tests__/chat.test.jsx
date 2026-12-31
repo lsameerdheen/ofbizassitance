@@ -15,7 +15,7 @@ const submitLogin = () =>
 
 async function loginLive(user) {
   await user.click(submitLogin())
-  await screen.findByText(/fastapi: http:\/\/localhost:8089\/chat/i)
+  await screen.findByText(/assistant api: http:\/\/localhost:8087\/chat/i)
 }
 
 describe('chat composer', () => {
@@ -39,7 +39,7 @@ describe('chat composer', () => {
     expect(await screen.findByText('Sales order SO-77 created')).toBeInTheDocument()
 
     const [url, options] = fetch.mock.calls[1]
-    expect(url).toBe('http://localhost:8089/chat')
+    expect(url).toBe('http://localhost:8087/chat')
     expect(options.method).toBe('POST')
     expect(options.headers['Content-Type']).toBe('application/json')
     expect(options.headers.ofbiztoken).toBe('jwt-access-token')
@@ -79,7 +79,7 @@ describe('chat composer', () => {
 
     expect(fetch).not.toHaveBeenCalled()
     expect(
-      screen.queryByText(/Consulting .*skills/i),
+      screen.queryByText(/Consulting OFBiz Assistant/i),
     ).not.toBeInTheDocument()
   })
 })
@@ -92,7 +92,7 @@ describe('mock chat mode', () => {
   it('answers a quick prompt and shows the tool trace', async () => {
     const user = await loginWithMock()
 
-    await user.click(screen.getByRole('button', { name: /check inventory/i }))
+    await user.click(screen.getByRole('button', { name: /inventory check/i }))
 
     expect(
       await screen.findByText(/450 units available/i, {}, { timeout: 4000 }),
@@ -100,7 +100,7 @@ describe('mock chat mode', () => {
     expect(fetch).not.toHaveBeenCalled()
 
     const toolButton = screen.getByRole('button', {
-      name: /ofbiz_order_o2c\.check_inventory/i,
+      name: /assistant\.inventory\.check/i,
     })
     await user.click(toolButton)
 
@@ -116,7 +116,7 @@ describe('mock chat mode', () => {
     await user.click(composerSendButton())
 
     expect(
-      await screen.findByText(/INVOICE_PAID/, {}, { timeout: 4000 }),
+      await screen.findByText(/INVOICE_READY/, {}, { timeout: 4000 }),
     ).toBeInTheDocument()
   })
 
@@ -127,7 +127,7 @@ describe('mock chat mode', () => {
     await user.click(composerSendButton())
 
     expect(
-      screen.getByText(/Consulting .*skills/i),
+      screen.getByText(/Consulting OFBiz Assistant/i),
     ).toBeInTheDocument()
     await screen.findByText(/450 units available/i, {}, { timeout: 4000 })
   })

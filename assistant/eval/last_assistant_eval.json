@@ -1,0 +1,219 @@
+{
+  "assistant_url": "http://localhost:8087",
+  "auth_http": 200,
+  "cases": [
+    {
+      "domain": "orders",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'orders', resolved 'orders' (decision domain='fulfilment', route='clarify')",
+      "business_reason": "score=1.00, routed_to=http://orders:8089/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://orders:8089/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 109.1,
+      "reply_excerpt": "Order (not provided): could not retrieve live order/shipment records from OFBiz with available access. To determine cancellation: compare Shipment.estimatedArrivalDate/estimatedDeliveryDate against the confirmed delivery date. If ETA is after confirmed delivery date, cancellation is recommended (sub",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "purchaseorder",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'purchaseorder', resolved 'purchaseorder' (decision domain='fulfilment', route='clarify')",
+      "business_reason": "score=1.00, routed_to=http://purchaseorder:8090/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://purchaseorder:8090/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 139.5,
+      "reply_excerpt": "I understand you want to create a purchase order request, but I need a bit more detail to proceed. Please clarify what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "accounting",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'accounting', resolved 'accounting' (decision domain='finance', route='finance')",
+      "business_reason": "score=1.00, routed_to=http://accounting:8091/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://accounting:8091/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 58.6,
+      "reply_excerpt": "I need which area this is about (invoicing, payments, ledger, budgeting, or assets), what you want to do (for example: create, check, apply, settle, void, post, close, archive).",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "shipment",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'shipment', resolved 'shipment' (decision domain='fulfilment', route='clarify')",
+      "business_reason": "score=1.00, routed_to=http://shipment:8092/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://shipment:8092/chat",
+      "chat_http": 200,
+      "priority": "urgent",
+      "elapsed_s": 191.5,
+      "reply_excerpt": "I can help with that. Please provide which shipment area this is about (outbound/picking, packing/carrier, delivery/receipt).",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "facility_inventory",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'facility_inventory', resolved 'facility_inventory' (decision domain='fulfilment', route='clarify')",
+      "business_reason": "score=1.00, routed_to=http://facility_inventory:8093/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://facility_inventory:8093/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 159.5,
+      "reply_excerpt": "For this stocktake request, I need the inventory item ID (e.g. ITEM-2001).",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "party",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 0.8333333333333334,
+      "route_reason": "expected 'party', resolved 'party' (decision domain='router', route='clarify')",
+      "business_reason": "score=0.83, routed_to=http://party:8094/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://party:8094/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 141.5,
+      "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "product",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 0.8333333333333334,
+      "route_reason": "expected 'product', resolved 'product' (decision domain='router', route='router')",
+      "business_reason": "score=0.83, routed_to=http://product:8095/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://product:8095/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 129.9,
+      "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "marketing",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'marketing', resolved 'marketing' (decision domain='router', route='clarify')",
+      "business_reason": "score=1.00, routed_to=http://marketing:8096/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://marketing:8096/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 142.2,
+      "reply_excerpt": "I understand you want to create a campaign record, but I need a bit more detail to proceed. Please clarify what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "humanres",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 0.8333333333333334,
+      "route_reason": "expected 'humanres', resolved 'humanres' (decision domain='router', route='router')",
+      "business_reason": "score=0.83, routed_to=http://humanres:8097/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://humanres:8097/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 124.2,
+      "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "content",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 0.8333333333333334,
+      "route_reason": "expected 'content', resolved 'content' (decision domain='router', route='router')",
+      "business_reason": "score=0.83, routed_to=http://content:8098/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://content:8098/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 148.0,
+      "reply_excerpt": "I understand you want to create a web site record, but I need a bit more detail to proceed. Please clarify what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "security",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 0.8333333333333334,
+      "route_reason": "expected 'security', resolved 'security' (decision domain='router', route='clarify')",
+      "business_reason": "score=0.83, routed_to=http://security:8099/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://security:8099/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 124.5,
+      "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "workeffort",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'workeffort', resolved 'workeffort' (decision domain='router', route='clarify')",
+      "business_reason": "score=1.00, routed_to=http://workeffort:8101/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://workeffort:8101/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 73.6,
+      "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    },
+    {
+      "domain": "other",
+      "passed": true,
+      "route_score": 1.0,
+      "business_score": 1.0,
+      "route_reason": "expected 'other', resolved 'other' (decision domain='router', route='router')",
+      "business_reason": "score=1.00, routed_to=http://other:8100/chat, all critical auth/route/reply checks passed",
+      "routed_to": "http://other:8100/chat",
+      "chat_http": 200,
+      "priority": "normal",
+      "elapsed_s": 85.4,
+      "reply_excerpt": "To create this reference-data record, I need the unit-of-measure ID (uomId).",
+      "llm_judge": {
+        "status": "skipped"
+      }
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0
+  }
+}

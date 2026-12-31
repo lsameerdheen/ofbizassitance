@@ -12,6 +12,7 @@ venv/
 # Env/secrets
 .env
 .env.*
+env.txt
 _tmp_token.txt
 
 # Runtime/local
@@ -25,7 +26,9 @@ agents/*/server_err*.log
 output.json
 *.bak
 *.orig
-
+/deploy/
+/deploy/*
+/deploy/local/
 # Node
 node_modules/
 ofbiz-agent-frontend/dist/

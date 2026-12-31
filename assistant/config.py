@@ -66,5 +66,20 @@ class AssistantConfig:
     # Eval / LLM judge
     agent_model: str = _env("AGENT_MODEL", default="anthropic:claude-sonnet-5")
 
+    # Domain agent routing (assistant routes to these services)
+    agent_orders_url: str = _env("AGENT_ORDERS_URL", default="http://orders:8089")
+    agent_purchaseorder_url: str = _env("AGENT_PURCHASEORDER_URL", default="http://purchaseorder:8090")
+    agent_accounting_url: str = _env("AGENT_ACCOUNTING_URL", default="http://accounting:8091")
+    agent_shipment_url: str = _env("AGENT_SHIPMENT_URL", default="http://shipment:8092")
+    agent_facility_inventory_url: str = _env("AGENT_FACILITY_INVENTORY_URL", default="http://facility_inventory:8093")
+    agent_party_url: str = _env("AGENT_PARTY_URL", default="http://party:8094")
+    agent_product_url: str = _env("AGENT_PRODUCT_URL", default="http://product:8095")
+    agent_marketing_url: str = _env("AGENT_MARKETING_URL", default="http://marketing:8096")
+    agent_humanres_url: str = _env("AGENT_HUMANRES_URL", default="http://humanres:8097")
+    agent_content_url: str = _env("AGENT_CONTENT_URL", default="http://content:8098")
+    agent_security_url: str = _env("AGENT_SECURITY_URL", default="http://security:8099")
+    agent_other_url: str = _env("AGENT_OTHER_URL", default="http://other:8100")
+    agent_workeffort_url: str = _env("AGENT_WORKEFFORT_URL", default="http://workeffort:8101")
+
 
 CONFIG = AssistantConfig()

@@ -1,114 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-const AGENT_DOMAINS = {
-  orders: { label: 'Orders', port: 8087 },
-  accounting: { label: 'Accounting', port: 8091 },
-  shipment: { label: 'Shipment', port: 8092 },
-  facility_inventory: { label: 'Facility & Inventory', port: 8093 },
-  party: { label: 'Party', port: 8094 },
-  product: { label: 'Product', port: 8095 },
-  marketing: { label: 'Marketing', port: 8096 },
-  humanres: { label: 'Human Resources', port: 8097 },
-  content: { label: 'Content', port: 8098 },
-  security: { label: 'Security', port: 8099 },
-  workeffort: { label: 'Work Effort', port: 8101 },
-  other: { label: 'Other', port: 8100 },
-};
-
-const QUICK_PROMPTS_BY_DOMAIN = {
-  orders: [
-    { label: 'Check Inventory', prompt: 'Check inventory levels and availability', icon: 'inventory' },
-    { label: 'Create Sales Order', prompt: 'Create a new sales order', icon: 'order' },
-    { label: 'Invoice Status', prompt: 'Check invoice status', icon: 'invoice' },
-    { label: 'Customer Credit', prompt: 'Check customer credit balance', icon: 'credit' },
-  ],
-  accounting: [
-    { label: 'Invoice Status', prompt: 'Check invoice status', icon: 'invoice' },
-    { label: 'Apply Payment', prompt: 'Apply payment to invoice', icon: 'payment' },
-    { label: 'GL Balance', prompt: 'Check general ledger balance', icon: 'balance' },
-    { label: 'Close Period', prompt: 'Close accounting period', icon: 'close' },
-  ],
-  shipment: [
-    { label: 'Create Shipment', prompt: 'Create a new shipment', icon: 'shipment' },
-    { label: 'Create Package', prompt: 'Create a new package', icon: 'package' },
-    { label: 'Confirm Delivery', prompt: 'Confirm delivery of shipment', icon: 'delivery' },
-    { label: 'Close Shipment', prompt: 'Close the shipment', icon: 'close' },
-    { label: 'Archive Shipment', prompt: 'Archive the shipment', icon: 'archive' },
-  ],
-  facility_inventory: [
-    { label: 'Create Facility', prompt: 'Create a new warehouse facility', icon: 'facility' },
-    { label: 'Transfer Stock', prompt: 'Transfer stock between facilities', icon: 'transfer' },
-    { label: 'Physical Inventory', prompt: 'Start a physical inventory count', icon: 'inventory' },
-    { label: 'Close Facility Audit', prompt: 'Close the facility audit', icon: 'close' },
-  ],
-  party: [
-    { label: 'Create Party', prompt: 'Create a new person or organisation party', icon: 'party' },
-    { label: 'Add Contact', prompt: 'Add an email, phone or address to a party', icon: 'contact' },
-    { label: 'Onboard Vendor', prompt: 'Onboard a party as a supplier', icon: 'vendor' },
-    { label: 'Deactivate Party', prompt: 'Deactivate a party', icon: 'close' },
-  ],
-  product: [
-    { label: 'Create Product', prompt: 'Create a new product with its attributes', icon: 'product' },
-    { label: 'Set Price', prompt: 'Create a new price for a product', icon: 'price' },
-    { label: 'Map Supplier', prompt: 'Map a supplier to a product', icon: 'supplier' },
-    { label: 'Discontinue Product', prompt: 'Discontinue a product', icon: 'close' },
-  ],
-  marketing: [
-    { label: 'Create Campaign', prompt: 'Create a new marketing campaign', icon: 'campaign' },
-    { label: 'Build Contact List', prompt: 'Create a contact list and add a consented party', icon: 'segment' },
-    { label: 'New Opportunity', prompt: 'Create a new sales opportunity', icon: 'opportunity' },
-    { label: 'Close Campaign', prompt: 'Close a marketing campaign', icon: 'close' },
-  ],
-  humanres: [
-    { label: 'Create Employment', prompt: 'Create a new employment for an employee', icon: 'party' },
-    { label: 'Performance Review', prompt: 'Create a performance review for an employee', icon: 'document' },
-    { label: 'Request Leave', prompt: 'Create a leave request for an employee', icon: 'calendar' },
-    { label: 'Terminate Employment', prompt: 'Terminate an employment with a termination type and reason', icon: 'close' },
-  ],
-  content: [
-    { label: 'Create Content', prompt: 'Create a new content record', icon: 'document' },
-    { label: 'Create Web Page', prompt: 'Create a web page for a web site', icon: 'page' },
-    { label: 'Create Survey', prompt: 'Create a new survey with a question', icon: 'survey' },
-    { label: 'Archive Content', prompt: 'Archive a content record', icon: 'archive' },
-  ],
-  security: [
-    { label: 'Create User Login', prompt: 'Create a new user login for a party', icon: 'party' },
-    { label: 'Assign Security Group', prompt: 'Assign a user login to a security group', icon: 'security' },
-    { label: 'Audit Login History', prompt: 'Audit the login history for the last 30 days', icon: 'audit' },
-    { label: 'Deactivate Login', prompt: 'Deactivate a user login', icon: 'close' },
-  ],
-  workeffort: [
-    { label: 'Create Work Effort', prompt: 'Create a new work effort for a project', icon: 'order' },
-    { label: 'Assign Work Effort', prompt: 'Assign a party to a work effort', icon: 'party' },
-    { label: 'Log Time', prompt: 'Log time against a work effort', icon: 'calendar' },
-    { label: 'Close Work Effort', prompt: 'Close a work effort', icon: 'close' },
-  ],
-  other: [
-    { label: 'Create UOM', prompt: 'Create a new unit of measure', icon: 'product' },
-    { label: 'Add Note', prompt: 'Add a note to a party record', icon: 'document' },
-    { label: 'Look Up Records', prompt: 'Search the Party table for a party by ID', icon: 'search' },
-    { label: 'Archive Record', prompt: 'Archive an enumeration record', icon: 'archive' },
-  ],
-};
+const QUICK_PROMPTS = [
+  { label: 'Shipment Delay', prompt: 'What is the shipment delay status for order #10024? If delayed, should we cancel?', icon: 'shipment' },
+  { label: 'Pending AR', prompt: 'Show pending accounts receivable invoices', icon: 'invoice' },
+  { label: 'Inventory Check', prompt: 'Check inventory reservations and possible backorders', icon: 'inventory' },
+  { label: 'Create Order', prompt: 'Create a new sales order for a customer', icon: 'order' },
+];
 
 // Runtime config is injected by the container entrypoint as /config.js.
-// In local dev (no /config.js) the defaults preserve the original localhost ports.
+// In local dev (no /config.js) the defaults preserve the original localhost port.
 const RUNTIME_CONFIG = typeof window !== 'undefined' ? (window.__OFBIZ_CONFIG__ || {}) : {};
 
-function agentBaseFor(domain) {
-  const override = RUNTIME_CONFIG.agents?.[domain];
-  if (override) return String(override).replace(/\/+$/, '');
-  const template = RUNTIME_CONFIG.agentUrlTemplate || 'http://localhost:{port}';
-  const port = AGENT_DOMAINS[domain]?.port ?? 8089;
-  return String(template)
-    .replaceAll('{port}', String(port))
-    .replaceAll('{domain-slug}', domain.replaceAll('_', '-'))
-    .replaceAll('{domain}', domain)
-    .replace(/\/+$/, '');
+function assistantBase() {
+  // Only the assistant service is browser-facing; it routes to domain services internally.
+  return String(RUNTIME_CONFIG.assistantUrl || 'http://localhost:8087').replace(/\/+$/, '');
 }
 
-function endpointsFor(domain) {
-  const base = agentBaseFor(domain);
+function endpointsFor() {
+  const base = assistantBase();
   return { auth: `${base}/auth`, refresh: `${base}/refresh`, chat: `${base}/chat` };
 }
 
@@ -118,33 +27,38 @@ function makeSessionId() {
 
 function mockReplyFor(text) {
   const t = (text || '').toLowerCase();
-  if (t.includes('inventory') || t.includes('stock')) {
+  if (t.includes('inventory') || t.includes('stock') || t.includes('backorder')) {
     return {
-      text: 'Inventory check complete: SKU-9988 has 450 units available at WH-MAIN.',
-      tools: [{ name: 'ofbiz_order_o2c.check_inventory', input: { sku: 'SKU-9988', facilityId: 'WH-MAIN' }, output: { sku: 'SKU-9988', available_qty: 450, reserved_qty: 20 } }],
+      text: 'Inventory check complete: reservations reviewed. SKU-9988 has 450 units available at WH-MAIN; no backorder required.',
+      tools: [{ name: 'assistant.inventory.check', input: { query: text }, output: { sku: 'SKU-9988', available_qty: 450, reserved_qty: 20 } }],
     };
   }
-  if (t.includes('invoice')) {
+  if (t.includes('invoice') || t.includes('ar') || t.includes('accounts receivable')) {
     return {
-      text: 'Invoice INV-2024-8849 is INVOICE_PAID. Outstanding amount is 0.00 USD.',
-      tools: [{ name: 'ofbiz_order_o2c.get_invoice_status', input: { invoiceId: 'INV-2024-8849' }, output: { invoiceId: 'INV-2024-8849', statusId: 'INVOICE_PAID', total: 1200.0 } }],
+      text: 'Pending AR retrieved: Invoice INV-2024-8849 is INVOICE_READY, outstanding amount 1200.00 USD.',
+      tools: [{ name: 'assistant.finance.pending_ar', input: { type: 'AR' }, output: { invoiceId: 'INV-2024-8849', statusId: 'INVOICE_READY', total: 1200.0 } }],
+    };
+  }
+  if (t.includes('shipment') || t.includes('delay') || t.includes('dispatch')) {
+    return {
+      text: 'Order #10024 shipment is delayed (estimated delivery is after the confirmed delivery date). Recommendation: cancellation is possible if the ETA misses the confirmed delivery date; I can also assist with expedited replacement options before cancellation.',
+      tools: [{ name: 'assistant.fulfilment.shipment_delay', input: { orderId: '10024' }, output: { orderId: '10024', shipmentStatus: 'SHIPMENT_INPUT', estimatedDeliveryDate: '2026-01-10', recommend_cancel: true } }],
     };
   }
   if (t.includes('order')) {
     return {
       text: 'Sales order SO-10045 created for customer C1002.',
-      tools: [{ name: 'ofbiz_order_o2c.create_sales_order', input: { partyId: 'C1002' }, output: { orderId: 'SO-10045', status: 'ORDER_CREATED' } }],
+      tools: [{ name: 'assistant.fulfilment.create_sales_order', input: { partyId: 'C1002' }, output: { orderId: 'SO-10045', status: 'ORDER_CREATED' } }],
     };
   }
-  return { text: `I can help with that. (Mock response for: ${text})`, tools: [{ name: 'ofbiz_agent.mock', input: { message: text }, output: { ok: true } }] };
+  return { text: `I can help with that. (Mock response for: ${text})`, tools: [{ name: 'assistant.mock', input: { message: text }, output: { ok: true } }] };
 }
 
 export default function ChatApp() {
   const [view, setView] = useState('login');
   const [configOpen, setConfigOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
-  const [domain, setDomain] = useState('orders');
-  const [endpoints, setEndpoints] = useState(endpointsFor('orders'));
+  const [endpoints, setEndpoints] = useState(endpointsFor());
   const [useMock, setUseMock] = useState(false);
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('ofbiz');
@@ -158,10 +72,8 @@ export default function ChatApp() {
   const [expandedTool, setExpandedTool] = useState(null);
   const bottomRef = useRef(null);
 
-  useEffect(() => { setEndpoints(endpointsFor(domain)); }, [domain]);
   useEffect(() => { bottomRef.current?.scrollIntoView?.({ behavior: 'smooth' }); }, [messages, busy]);
 
-  const quickPrompts = QUICK_PROMPTS_BY_DOMAIN[domain] || QUICK_PROMPTS_BY_DOMAIN.orders;
   const payloadPreview = useMemo(() => ({
     url: endpoints.chat,
     method: 'POST',
@@ -181,7 +93,7 @@ export default function ChatApp() {
       setToken('mock-ofbiz-access-token');
       setRefreshToken('mock-ofbiz-refresh-token');
       setSessionId(sid);
-      setMessages([{ role: 'assistant', text: `Welcome back, ${username}. Mock Demo Mode is active. Session ${sid} is ready.` }]);
+      setMessages([{ role: 'assistant', text: `Welcome back, ${username}. Mock Demo Mode is active. Session ${sid} is ready. Requests are routed through the OFBiz Assistant service.` }]);
       setView('chat');
       setBusy(false);
       return;
@@ -203,7 +115,7 @@ export default function ChatApp() {
       setToken(access);
       setRefreshToken(refresh);
       setSessionId(sid);
-      setMessages([{ role: 'assistant', text: `Welcome back, ${username}. Session ${sid} is ready.` }]);
+      setMessages([{ role: 'assistant', text: `Welcome back, ${username}. Session ${sid} is ready. Requests are routed through the OFBiz Assistant service.` }]);
       setView('chat');
     } catch (err) {
       const msg = String(err?.message || err);
@@ -243,8 +155,15 @@ export default function ChatApp() {
           setMessages((m) => [...m, { role: 'assistant', text: `API Request Failed (${res.status}): ${detail || res.statusText}` }]);
         } else {
           const data = await res.json();
-          const textReply = data?.response ?? data?.reply ?? data?.message ?? JSON.stringify(data);
-          setMessages((m) => [...m, { role: 'assistant', text: typeof textReply === 'string' ? textReply : JSON.stringify(textReply), tools: data?.tools_used || [] }]);
+          let textReply = data?.response ?? data?.reply ?? data?.message ?? JSON.stringify(data);
+          if (typeof textReply === 'string' && textReply.trim().startsWith('{')) {
+            try {
+              const nested = JSON.parse(textReply);
+              if (typeof nested?.reply === 'string') textReply = nested.reply;
+            } catch {}
+          }
+          const route = data?.result?.routed_to || data?.result?.routed_domain || data?.result?.domain || '';
+          setMessages((m) => [...m, { role: 'assistant', text: typeof textReply === 'string' ? textReply : JSON.stringify(textReply), route, tools: data?.tools_used || [] }]);
         }
       }
     } catch (err) {
@@ -260,13 +179,14 @@ export default function ChatApp() {
         <div className="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <p className="text-xs uppercase tracking-widest text-sky-400">OFBiz Agent</p>
+              <p className="text-xs uppercase tracking-widest text-sky-400">OFBiz Assistant</p>
               <h1 className="text-2xl font-bold mt-1">OFBiz AI Agent Portal</h1>
-              <p className="text-sm text-slate-400 mt-1">Sign in to start an authenticated agent session.</p>
+              <p className="text-sm text-slate-400 mt-1">Sign in to start an authenticated assistant session.</p>
             </div>
             <button type="button" onClick={() => setConfigOpen(true)} className="px-3 py-2 text-sm rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">API Config</button>
           </div>
           <div className="text-xs text-slate-400 mb-4 space-y-1">
+            <div>Assistant: <span className="text-slate-200">{assistantBase()}</span></div>
             <div>Auth: <span className="text-slate-200">{endpoints.auth}</span></div>
             <div>Chat: <span className="text-slate-200">{endpoints.chat}</span></div>
           </div>
@@ -284,7 +204,7 @@ export default function ChatApp() {
               {busy ? 'Connecting...' : 'Start Authendicated Session'}
             </button>
           </form>
-          <p className="mt-4 text-xs text-slate-500">Use API Config to change endpoints or enable mock mode before login.</p>
+          <p className="mt-4 text-xs text-slate-500">Use API Config to change the assistant endpoint or enable mock mode before login.</p>
         </div>
         {configOpen && (
           <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
@@ -293,12 +213,6 @@ export default function ChatApp() {
                 <h2 className="text-lg font-semibold">Pre-Login Endpoint Configuration</h2>
                 <button type="button" onClick={() => setConfigOpen(false)} className="text-slate-400 hover:text-white">Close</button>
               </div>
-              <label className="block">
-                <span className="text-sm text-slate-300">Agent Domain</span>
-                <select aria-label="Agent Domain" value={domain} onChange={(e) => setDomain(e.target.value)} className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2">
-                  {Object.entries(AGENT_DOMAINS).map(([key, v]) => <option key={key} value={key}>{v.label}</option>)}
-                </select>
-              </label>
               <label className="block"><span className="text-sm text-slate-300">Auth Endpoint</span><input value={endpoints.auth} onChange={(e) => setEndpoints({ ...endpoints, auth: e.target.value })} className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" /></label>
               <label className="block"><span className="text-sm text-slate-300">Refresh Endpoint</span><input value={endpoints.refresh} onChange={(e) => setEndpoints({ ...endpoints, refresh: e.target.value })} className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" /></label>
               <label className="block"><span className="text-sm text-slate-300">Chat Endpoint</span><input value={endpoints.chat} onChange={(e) => setEndpoints({ ...endpoints, chat: e.target.value })} className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" /></label>
@@ -328,9 +242,9 @@ export default function ChatApp() {
       <div className="max-w-6xl mx-auto p-4 md:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-sky-400">OFBiz Agent Portal</p>
+            <p className="text-xs uppercase tracking-widest text-sky-400">OFBiz Assistant Portal</p>
             <h1 className="text-xl font-semibold">Session: {sessionId}</h1>
-            <p className="text-sm text-slate-400">FastAPI: {endpoints.chat}</p>
+            <p className="text-sm text-slate-400">Assistant API: {endpoints.chat}</p>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm px-2 py-1 rounded bg-slate-800 border border-slate-700">{username}</span>
@@ -347,7 +261,7 @@ export default function ChatApp() {
               <h2 className="font-medium mb-2">Session Info</h2>
               <div className="text-sm text-slate-300 space-y-1">
                 <div>User: <span className="text-slate-100">{username}</span></div>
-                <div>Domain: <span className="text-slate-100">{AGENT_DOMAINS[domain]?.label}</span></div>
+                <div>Service: <span className="text-slate-100">OFBiz Assistant (routes all domains)</span></div>
                 <div>Mode: <span className="text-slate-100">{useMock ? 'Mock OFBiz token' : 'Live token'}</span></div>
                 <div className="break-all text-xs text-slate-400">{useMock ? 'Mock OFBiz token active' : `Token: ${token ? token.slice(0, 18) + '...' : 'none'}`}</div>
               </div>
@@ -355,7 +269,7 @@ export default function ChatApp() {
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
               <h2 className="font-medium mb-2">Quick Prompts</h2>
               <div className="flex flex-col gap-2">
-                {quickPrompts.map((qp) => (
+                {QUICK_PROMPTS.map((qp) => (
                   <button key={qp.label} type="button" onClick={() => sendMessage(qp.prompt)} className="text-left text-sm px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">{qp.label}</button>
                 ))}
               </div>
@@ -363,12 +277,17 @@ export default function ChatApp() {
           </aside>
 
           <main className="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-xl flex flex-col min-h-[70vh]">
-            <div className="p-4 border-b border-slate-800"><div className="text-sm text-slate-400">OFBiz Session ({username})</div></div>
+            <div className="p-4 border-b border-slate-800"><div className="text-sm text-slate-400">OFBiz Assistant Session ({username})</div></div>
             <div className="flex-1 overflow-auto p-4 space-y-4">
               {messages.map((m, i) => (
                 <div key={i} className={`rounded-lg px-4 py-3 ${m.role === 'user' ? 'bg-sky-600/20 border border-sky-500/30 ml-8' : 'bg-slate-800/80 border border-slate-700 mr-8'}`}>
-                  <div className="text-xs uppercase tracking-wide text-slate-400 mb-1">{m.role === 'user' ? 'You' : 'Agent'}</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-400 mb-1">{m.role === 'user' ? 'You' : 'Assistant'}</div>
                   <div className="whitespace-pre-wrap text-sm">{m.text}</div>
+                  {m.route && (
+                    <div className="mt-2 text-xs text-sky-300 break-all">
+                      Routed via Assistant → {m.route}
+                    </div>
+                  )}
                   {m.tools && m.tools.length > 0 && (
                     <div className="mt-3 space-y-2">
                       <div className="text-xs text-slate-400">Tool trace</div>
@@ -394,11 +313,11 @@ export default function ChatApp() {
                   )}
                 </div>
               ))}
-              {busy && <div className="text-sm text-slate-400 italic">Consulting {AGENT_DOMAINS[domain]?.label || 'OFBiz'} skills...</div>}
+              {busy && <div className="text-sm text-slate-400 italic">Consulting OFBiz Assistant...</div>}
               <div ref={bottomRef} />
             </div>
             <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="p-4 border-t border-slate-800 flex gap-2">
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask OFBiz agent..." className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 outline-none focus:border-sky-500" />
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask OFBiz assistant..." className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 outline-none focus:border-sky-500" />
               <button type="submit" disabled={busy || !input.trim()} className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50">Send</button>
             </form>
           </main>
@@ -428,4 +347,4 @@ export default function ChatApp() {
   );
 }
 
-export { AGENT_DOMAINS, QUICK_PROMPTS_BY_DOMAIN };
+export { QUICK_PROMPTS };

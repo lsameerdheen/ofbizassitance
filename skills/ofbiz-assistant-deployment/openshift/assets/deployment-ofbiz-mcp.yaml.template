@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ofbiz-mcp
+  labels:
+    app.kubernetes.io/part-of: ofbiz-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ofbiz-mcp
+  template:
+    metadata:
+      labels:
+        app: ofbiz-mcp
+    spec:
+      containers:
+        - name: ofbiz-mcp
+          image: image-registry.openshift-image-registry.svc:5000/${OC_NAMESPACE}/ofbiz-mcp:latest
+          env:
+            - name: OFBIZ_MODE
+              value: remote
+            - name: OFBIZ_BASE_URL
+              value: https://ofbiz-${OC_NAMESPACE}.${OC_APPS_DOMAIN}
+            - name: OFBIZ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: ofbiz-app-secret
+                  key: OFBIZ_USER
+            - name: OFBIZ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ofbiz-app-secret
+                  key: OFBIZ_PASSWORD
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: REDIS_PASSWORD
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@redis:6379/0"

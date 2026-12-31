@@ -9,6 +9,7 @@ Responsibilities:
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import smtplib
@@ -26,6 +27,7 @@ from pydantic import BaseModel
 from .config import CONFIG
 from .ofbiz_client import OFBizClient, OFBizAuthError
 from .systemonedecision import decide, RouteDecision, verify_reply
+import httpx
 
 app = FastAPI(title="OFBiz Assistant", version="1.0.0")
 app.add_middleware(
@@ -224,6 +226,106 @@ def asdict_safe(decision: RouteDecision) -> dict[str, Any]:
     }
 
 
+DOMAIN_AGENT_URLS: dict[str, str] = {
+    "orders": CONFIG.agent_orders_url,
+    "purchaseorder": CONFIG.agent_purchaseorder_url,
+    "accounting": CONFIG.agent_accounting_url,
+    "finance": CONFIG.agent_accounting_url,
+    "shipment": CONFIG.agent_shipment_url,
+    "fulfilment": CONFIG.agent_shipment_url,
+    "facility_inventory": CONFIG.agent_facility_inventory_url,
+    "inventory": CONFIG.agent_facility_inventory_url,
+    "party": CONFIG.agent_party_url,
+    "product": CONFIG.agent_product_url,
+    "marketing": CONFIG.agent_marketing_url,
+    "humanres": CONFIG.agent_humanres_url,
+    "content": CONFIG.agent_content_url,
+    "security": CONFIG.agent_security_url,
+    "other": CONFIG.agent_other_url,
+    "workeffort": CONFIG.agent_workeffort_url,
+    "quote": CONFIG.agent_orders_url,
+    "router": CONFIG.agent_orders_url,
+}
+
+# Explicit domain-service patterns. The assistant is the only browser-facing
+# entrypoint; it resolves the target domain service from the System One
+# decision plus these business-intent hints, then forwards /chat with the token.
+_DOMAIN_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
+    # Specific domain intents first; generic entity words (party, customer, catalog)
+    # are only used after stronger domain phrases have been checked.
+    ("shipment", (r"\bshipments?\b", r"\bshipping\b", r"\bdispatch\b", r"\bdelivery\b", r"\bdelayed\b", r"\bdelay\b", r"\bexpedit\w*\b")),
+    ("purchaseorder", (r"\bpurchase\s*orders?\b", r"\bvendor\b", r"\bsupplier\b", r"\bpo\b")),
+    ("security", (r"\buser\s+logins?\b", r"\buser\s+login\b", r"\bsecurity\b", r"\bpermissions?\b", r"\broles?\b", r"\bpasswords?\b")),
+    ("content", (r"\bweb\s*pages?\b", r"\bwebpage\b", r"\bcontent\b", r"\bdocuments?\b", r"\bblogs?\b", r"\bcms\b")),
+    ("orders", (r"\bsales\s+orders?\b", r"\borders?\b", r"\bquotes?\b")),
+    ("facility_inventory", (r"\binventory\b", r"\bstock\b", r"\bback\s*orders?\b", r"\breservations?\b", r"\bwarehouse\b", r"\batp\b", r"\bqoh\b")),
+    ("accounting", (r"\binvoices?\b", r"\baccounts?\s+receivable\b", r"\baccounts?\s+payable\b", r"\bar\b", r"\bap\b", r"\bpayments?\b", r"\brefunds?\b", r"\bcredit\s+memo\b", r"\breturn\b", r"\brma\b")),
+    ("humanres", (r"\bemployees?\b", r"\bleave\b", r"\bpayroll\b", r"\bhr\b", r"\bhuman\s+resources?\b")),
+    ("workeffort", (r"\bwork\s*efforts?\b", r"\bprojects?\b", r"\btasks?\b", r"\btimesheets?\b")),
+    ("marketing", (r"\bmarketing\b", r"\bcampaigns?\b", r"\bpromotions?\b", r"\bleads?\b")),
+    ("product", (r"\bproducts?\b", r"\bskus?\b", r"\bcatalog\b", r"\bitems?\b")),
+    ("party", (r"\bparties\b", r"\bparty\b", r"\bcustomers?\b", r"\bcontacts?\b")),
+    ("other", (r"\bunit\s+of\s+measure\b", r"\buom\b", r"\bcurrencies?\b", r"\bgeo\b", r"\bperiods?\b")),
+]
+
+
+def resolve_domain_agent(user_text: str, decision: RouteDecision) -> str:
+    """Resolve which domain agent service should handle this turn."""
+    text = (user_text or "").lower()
+    domain = (decision.domain or decision.route or "").lower()
+    action = (decision.action or "").lower()
+
+    # Shipment/delay/expedite requests with an order ID always go to shipment.
+    if re.search(r"\b(shipment|shipments|shipping|dispatch|delivery|delay|delayed|expedit\w*)\b", text):
+        return "shipment"
+
+    # Else prefer an explicit domain-specific business hint.
+    for key, patterns in _DOMAIN_PATTERNS:
+        if any(re.search(p, text) for p in patterns):
+            return key
+
+    mapping = {
+        "fulfilment": "shipment",
+        "finance": "accounting",
+        "quote": "orders",
+        "router": "orders",
+    }
+    return mapping.get(domain, domain if domain in DOMAIN_AGENT_URLS else "orders")
+
+
+def _explicit_human_request(user_text: str) -> bool:
+    return bool(re.search(r"\b(speak\s+to|talk\s+to|human|representative|support\s+agent|real\s+person|live\s+agent)\b", (user_text or "").lower()))
+
+
+async def _route_to_domain_agent(*, domain: str, user_text: str, user_id: str, session_id: str | None, token: str | None, refresh_token: str | None) -> dict[str, Any] | None:
+    """Forward chat to the mapped domain agent service. Returns None if unavailable."""
+    base = DOMAIN_AGENT_URLS.get((domain or "").lower())
+    if not base:
+        return None
+    url = base.rstrip('/') + '/chat'
+    headers = {'Content-Type': 'application/json'}
+    if token:
+        headers['ofbiztoken'] = token
+        headers['authendicated'] = 'true'
+    if refresh_token:
+        headers['refreshtoken'] = refresh_token
+    payload = {'user_id': user_id, 'message': user_text, 'session_id': session_id}
+    try:
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            resp = await client.post(url, headers=headers, json=payload)
+            if resp.status_code >= 400:
+                return {'status': 'error', 'domain': domain, 'routed_to': url, 'http_status': resp.status_code, 'user_message': f'Domain agent ({domain}) returned HTTP {resp.status_code}: {resp.text[:500]}'}
+            data = resp.json()
+            if isinstance(data, dict):
+                data.setdefault('domain', domain)
+                data.setdefault('routed_to', url)
+                data.setdefault('route', 'domain_agent')
+                return data
+            return {'status': 'success', 'domain': domain, 'routed_to': url, 'user_message': str(data)}
+    except Exception as e:
+        return {'status': 'error', 'domain': domain, 'routed_to': url, 'user_message': f'Failed to reach domain agent ({domain}): {e}'}
+
+
 def _slim(obj: Any, depth: int = 0) -> Any:
     if depth > 3:
         return str(obj)[:500]
@@ -367,9 +469,15 @@ async def _handle_shipment_delays_today(user_text: str, decision: RouteDecision,
         return {**result, "status": "error", "user_message": f"Shipment delay lookup failed: {e}"}
 
 
-async def controller(*, user_text: str, decision: RouteDecision, token: str | None, user_id: str, session_id: str | None) -> dict[str, Any]:
-    """Route based on score/choice/sentiment from decision."""
-    if decision.route == "escalate" or decision.needs_human:
+async def controller(*, user_text: str, decision: RouteDecision, token: str | None, refresh_token: str | None = None, user_id: str, session_id: str | None) -> dict[str, Any]:
+    """Route through the assistant to the target domain agent service.
+
+    Emotional/urgent business requests (e.g. an angry shipment-delay complaint
+    mentioning refund/cancellation) are still forwarded to the relevant domain
+    agent with urgent priority; explicit human requests create a handoff.
+    """
+    # Explicit human-in-the-loop request: create an email handoff.
+    if (decision.route == "escalate" or decision.needs_human) and _explicit_human_request(user_text):
         handoff = _create_handoff_email(user_text=user_text, decision=decision, user_id=user_id, session_id=session_id)
         return {
             "status": "escalated",
@@ -380,17 +488,46 @@ async def controller(*, user_text: str, decision: RouteDecision, token: str | No
             "action_id": handoff["action_id"],
             "awaiting": "human_or_user",
             "user_message": (
-                "I detected this needs human handling (sentiment/priority/policy). "
+                "I detected an explicit request for human handling. "
                 f"An email handoff was created and forwarded to {handoff['delivery'].get('to')}. "
                 f"Action ID: {handoff['action_id']}. Reply with more info or a decision and include action_id to continue."
             ),
             "handoff": {"action_id": handoff["action_id"], "delivery": handoff["delivery"], "subject": handoff["email"]["subject"]},
             "decision": asdict_safe(decision),
         }
-    if decision.route == "clarify":
-        return {"status": "clarification_needed", "route": "clarify", "domain": decision.domain, "action": decision.action,
-                "missing_fields": decision.missing_fields, "user_message": decision.user_message, "decision": asdict_safe(decision)}
 
+    # Forward every business request to the resolved domain service; the domain
+    # agent owns its own clarification and business validation.
+    domain = resolve_domain_agent(user_text, decision)
+    agent_reply = await _route_to_domain_agent(domain=domain, user_text=user_text, user_id=user_id, session_id=session_id, token=token, refresh_token=refresh_token)
+    emotional = float((decision.sentiment or {}).get("emotional_intensity") or 0.0)
+    urgent = (
+        decision.priority == "urgent"
+        or decision.route == "escalate"
+        or decision.needs_human
+        or emotional >= 0.6
+        or bool(re.search(r"\b(disappointed|angry|unacceptable|urgent|immediately|asap)\b", (user_text or "").lower()))
+    )
+    if agent_reply is not None:
+        err = str(agent_reply.get("user_message") or agent_reply.get("reply") or "")
+        if agent_reply.get("status") == "error" and ("Failed to reach domain agent" in err or "returned HTTP 5" in err):
+            pass
+        else:
+            ok, violations = verify_reply(agent_reply)
+            if not ok:
+                agent_reply = {"status": "error", "violations": violations, "user_message": "Reply failed guard-rail check.", "raw_reply": agent_reply}
+            agent_reply.setdefault("route", "domain_agent")
+            agent_reply["domain"] = domain
+            agent_reply["routed_domain"] = domain
+            agent_reply["routed_to"] = DOMAIN_AGENT_URLS.get(domain) + "/chat"
+            agent_reply["priority"] = "urgent" if urgent else decision.priority
+            agent_reply.setdefault("action", decision.action)
+            agent_reply["decision"] = asdict_safe(decision)
+            if urgent and decision.route == "escalate":
+                agent_reply["sentiment_escalation"] = "urgent_business_request_routed_to_domain_agent"
+            return agent_reply
+
+    # Fallback local handling (used only when the domain agent is unreachable)
     text = user_text.lower()
     if "back order" in text or "backorder" in text or ("inventory" in text and "check" in text):
         reply = await _handle_inventory(user_text, decision, token)
@@ -404,14 +541,19 @@ async def controller(*, user_text: str, decision: RouteDecision, token: str | No
         reply = await _handle_fulfilment(user_text, decision, token)
     else:
         reply = {"status": "success", "route": decision.route, "domain": decision.domain, "action": decision.action,
-                 "user_message": "I can assist with OFBiz O2C tasks (orders, shipments, invoices, returns, inventory, AR/AP). Please provide the relevant ID and what you need."}
+                 "user_message": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need."}
     ok, violations = verify_reply(reply)
     if not ok:
         reply = {"status": "error", "violations": violations, "user_message": "Reply failed guard-rail check.", "raw_reply": reply}
-    reply.setdefault("route", decision.route)
+    reply.setdefault("route", "local_fallback")
     reply.setdefault("domain", decision.domain)
+    reply["routed_domain"] = domain
+    reply["routed_to"] = DOMAIN_AGENT_URLS.get(domain) + "/chat"
+    reply["priority"] = "urgent" if urgent else decision.priority
     reply.setdefault("action", decision.action)
     reply.setdefault("decision", asdict_safe(decision))
+    if agent_reply is not None:
+        reply["domain_agent_error"] = agent_reply.get("user_message")
     return reply
 
 
@@ -438,9 +580,9 @@ def _safe_decide(user_text: str, memory_digest: str = "", ofbiz_knowledge: str =
         else:
             domain = "fulfilment"
         action = "cancel" if _has(r"\bcancel\w*\b") else "read"
-        wants_human = _has(r"\bhuman\b", r"\bagent\b", r"\brepresentative\b", r"\bspeak to\b")
+        wants_human = _has(r"\bhuman\b", r"\bspeak to\b", r"\brepresentative\b", r"\blive agent\b")
         angry = _has(r"\bdisappointed\b", r"\bangry\b", r"\bunacceptable\b", r"\bimmediately\b", r"\bcomplaint\b")
-        needs_human = wants_human or (angry and ("delay" in text or "cancel" in text or "contract" in text))
+        needs_human = wants_human
         d = RouteDecision(route="escalate" if needs_human else domain, priority="urgent" if angry else "normal",
                           needs_human=needs_human, confidence=0.4, domain=domain, action=action,
                           sentiment={"emotional_intensity": 0.8 if angry else 0.2, "wants_human": wants_human, "fallback": True, "error": str(e)},
@@ -483,9 +625,9 @@ async def chat(headers: Annotated[CommonHeaders, Header()], turn: Turn):
     if not user_text:
         raise HTTPException(status_code=400, detail="message is required")
 
-    knowledge = _load_local_knowledge(user_text)
-    decision = _safe_decide(user_text, memory_digest="", ofbiz_knowledge=knowledge)
-    result = await controller(user_text=user_text, decision=decision, token=token, user_id=turn.user_id, session_id=turn.session_id)
+    knowledge = await asyncio.to_thread(_load_local_knowledge, user_text)
+    decision = await asyncio.to_thread(_safe_decide, user_text, "", knowledge)
+    result = await controller(user_text=user_text, decision=decision, token=token, refresh_token=headers.refreshtoken, user_id=turn.user_id, session_id=turn.session_id)
 
     return {
         "reply": result.get("user_message") or result.get("message") or json.dumps(result, ensure_ascii=False),

@@ -23,7 +23,7 @@ describe('login gateway', () => {
     expect(submit()).toBeInTheDocument()
   })
 
-  it('lets the operator retarget the endpoints before login', async () => {
+  it('lets the operator retarget the assistant endpoints before login', async () => {
     const user = userEvent.setup()
     render(<ChatApp />)
 
@@ -32,11 +32,11 @@ describe('login gateway', () => {
     expect(
       screen.getByRole('heading', { name: /pre-login endpoint configuration/i }),
     ).toBeInTheDocument()
-    expect(screen.getByDisplayValue('http://localhost:8089/auth')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('http://localhost:8087/auth')).toBeInTheDocument()
     expect(
-      screen.getByDisplayValue('http://localhost:8089/refresh'),
+      screen.getByDisplayValue('http://localhost:8087/refresh'),
     ).toBeInTheDocument()
-    expect(screen.getByDisplayValue('http://localhost:8089/chat')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('http://localhost:8087/chat')).toBeInTheDocument()
     expect(screen.getByRole('checkbox')).not.toBeChecked()
 
     await user.click(screen.getByRole('button', { name: /^done$/i }))
@@ -45,26 +45,6 @@ describe('login gateway', () => {
       screen.queryByRole('heading', { name: /pre-login endpoint configuration/i }),
     ).not.toBeInTheDocument()
     expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('retargets all three endpoints when the accounting domain is chosen', async () => {
-    const user = userEvent.setup()
-    render(<ChatApp />)
-
-    await user.click(screen.getByRole('button', { name: /api config/i }))
-    await user.selectOptions(
-      screen.getByLabelText(/agent domain/i),
-      'accounting',
-    )
-
-    expect(screen.getByDisplayValue('http://localhost:8091/auth')).toBeInTheDocument()
-    expect(
-      screen.getByDisplayValue('http://localhost:8091/refresh'),
-    ).toBeInTheDocument()
-    expect(screen.getByDisplayValue('http://localhost:8091/chat')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /^done$/i }))
-    expect(screen.getByText('http://localhost:8091/auth')).toBeInTheDocument()
   })
 
   it('requires a username and never calls the network', async () => {    const user = userEvent.setup()
@@ -97,9 +77,9 @@ describe('login gateway', () => {
 
     await user.click(submit())
 
-    await screen.findByText(/fastapi: http:\/\/localhost:8089\/chat/i)
+    await screen.findByText(/assistant api: http:\/\/localhost:8087\/chat/i)
     const [url, options] = fetch.mock.calls[0]
-    expect(url).toBe('http://localhost:8089/auth')
+    expect(url).toBe('http://localhost:8087/auth')
     expect(options.method).toBe('POST')
     expect(options.headers.Authorization).toBe(
       `Basic ${btoa('admin:ofbiz')}`,
@@ -137,7 +117,7 @@ describe('login gateway', () => {
 
     await user.click(submit())
 
-    const message = await screen.findByText(/cannot reach http:\/\/localhost:8089\/auth/i)
+    const message = await screen.findByText(/cannot reach http:\/\/localhost:8087\/auth/i)
     expect(message.textContent).toMatch(/mock mode/i)
   })
 
@@ -158,7 +138,7 @@ describe('login gateway', () => {
 
     expect(screen.getByText(/welcome back/i)).toBeInTheDocument()
     expect(screen.getAllByText(/mock ofbiz token/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/ofbiz session \(admin\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/ofbiz assistant session \(admin\)/i)).toBeInTheDocument()
     expect(user).toBeDefined()
     expect(fetch).not.toHaveBeenCalled()
   })

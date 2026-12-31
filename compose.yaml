@@ -94,3 +94,19 @@ services:
     init: true
     ports:
       - "5173:5173"
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    ports: ["4000:4000"]
+    environment:
+      UI_USERNAME: admin
+      UI_PASSWORD: ${UI_PASSWORD}  # or literal admin for demo
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      PRISMA_HEALTH_WATCHDOG_ENABLED: "false"
+      USE_PRISMA_MIGRATE: "True"
+      DISABLE_SCHEMA_UPDATE: "False"
+      PYTHONUTF8: "1"
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+    volumes:
+      - ./litellm-proxy/config.yaml:/app/config.yaml
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    depends_on: [postgres]  # if using postgres backend for litellm

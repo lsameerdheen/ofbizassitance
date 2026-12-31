@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    env_file: .env
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    env_file: .env
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+    volumes:
+      - qdrantdata:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ofbiz-mcp:
+    build: ./ofbizassitance/ofbiz-mcp
+    env_file: .env
+    environment:
+      OFBIZ_MODE: ${OFBIZ_MODE}
+      OFBIZ_BASE_URL: http://ofbiz:8080
+      OFBIZ_USER: ${OFBIZ_USER}
+      OFBIZ_PASSWORD: ${OFBIZ_PASSWORD}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  assistant:
+    build: ./ofbizassitance/assistant
+    env_file: .env
+    environment:
+      OFBIZ_BASE_URL: http://ofbiz:8080
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_BASE_URL: http://litellm:4000
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file: .env
+    environment:
+      UI_USERNAME: ${UI_USERNAME}
+      UI_PASSWORD: ${UI_PASSWORD}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+      PRISMA_HEALTH_WATCHDOG_ENABLED: ${PRISMA_HEALTH_WATCHDOG_ENABLED}
+      USE_PRISMA_MIGRATE: ${USE_PRISMA_MIGRATE}
+      DISABLE_SCHEMA_UPDATE: ${DISABLE_SCHEMA_UPDATE}
+      PYTHONUTF8: ${PYTHONUTF8}
+    volumes:
+      - ./assets/litellm-config.yaml:/app/config.yaml:ro
+    ports:
+      - "4000:4000"
+
+volumes:
+  pgdata:
+  redisdata:
+  qdrantdata:

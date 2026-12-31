@@ -1,0 +1,53 @@
+{
+  "frontend_url": "http://localhost:5173",
+  "assistant_url": "http://localhost:8087",
+  "api_calls": [
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/auth"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    }
+  ],
+  "non_assistant_calls": [],
+  "results": [
+    {
+      "case": "shipment_delay_order_10024",
+      "query": "I am deeply disappointed with the shipment delay for order #10024. Your system says I can click here to initiate a return, but I am NOT asking for a refund yet. I just want to know if my replacement parts can be expedited, although if that is impossible, I might have to cancel the entire contract entirely. Please advise immediately.",
+      "expected_domain": "shipment",
+      "route_badge": "Routed via Assistant \u2192 http://shipment:8092/chat",
+      "reply_excerpt": "I can help with that. Please provide which shipment area this is about (outbound/picking, packing/carrier, delivery/receipt).",
+      "chat_calls": 1,
+      "passed": true
+    },
+    {
+      "case": "pending_ar",
+      "query": "Show pending accounts receivable invoices",
+      "expected_domain": "accounting",
+      "route_badge": "Routed via Assistant \u2192 http://accounting:8091/chat",
+      "reply_excerpt": "I need which area this is about (invoicing, payments, ledger, budgeting, or assets), what you want to do (for example: create, check, apply, settle, void, post, close, archive).",
+      "chat_calls": 1,
+      "passed": true
+    },
+    {
+      "case": "inventory_backorder",
+      "query": "Check inventory reservations and possible backorders",
+      "expected_domain": "facility_inventory",
+      "route_badge": "Routed via Assistant \u2192 http://facility_inventory:8093/chat",
+      "reply_excerpt": "For this stocktake request, I need the inventory item ID (e.g. ITEM-2001).",
+      "chat_calls": 1,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
