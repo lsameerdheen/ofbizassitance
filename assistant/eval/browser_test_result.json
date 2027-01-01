@@ -35,7 +35,7 @@
       "query": "Show pending accounts receivable invoices",
       "expected_domain": "accounting",
       "route_badge": "Routed via Assistant \u2192 http://accounting:8091/chat",
-      "reply_excerpt": "I need which area this is about (invoicing, payments, ledger, budgeting, or assets), what you want to do (for example: create, check, apply, settle, void, post, close, archive).",
+      "reply_excerpt": "I found 10 records for Invoices. The complete records are available in the Structured Results explorer.",
       "chat_calls": 1,
       "passed": true
     },
@@ -44,7 +44,7 @@
       "query": "Check inventory reservations and possible backorders",
       "expected_domain": "facility_inventory",
       "route_badge": "Routed via Assistant \u2192 http://facility_inventory:8093/chat",
-      "reply_excerpt": "For this stocktake request, I need the inventory item ID (e.g. ITEM-2001).",
+      "reply_excerpt": "I found 10 records for Inventory Stock. The complete records are available in the Structured Results explorer.",
       "chat_calls": 1,
       "passed": true
     }

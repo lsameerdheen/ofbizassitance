@@ -39,6 +39,8 @@ WORKDIR /app
 COPY --chown=appuser:appuser \
     assistant/__init__.py \
     assistant/config.py \
+    assistant/enterprise.py \
+    assistant/enterprise_ops.py \
     assistant/ofbiz_client.py \
     assistant/ofbizassistant.py \
     assistant/systemoneclient.py \

@@ -1,0 +1,80 @@
+{
+  "assistant_url": "http://localhost:8087",
+  "passed": 9,
+  "total": 9,
+  "checks": [
+    {
+      "capability": "1_action_confirmation_gate_preview",
+      "passed": true,
+      "detail": {
+        "confirmation_id": "confirm_8f9e5546b3aa",
+        "risk": "high"
+      }
+    },
+    {
+      "capability": "1_action_confirmation_gate_discard",
+      "passed": true,
+      "detail": {
+        "reply": "Action discarded. Nothing was executed in OFBiz for confirmation confirm_8f9e5546b3aa."
+      }
+    },
+    {
+      "capability": "2_audit_trail_citations",
+      "passed": true,
+      "detail": {
+        "request_id": "ecf327633733",
+        "domain": "party",
+        "services": []
+      }
+    },
+    {
+      "capability": "3_role_based_scoping",
+      "passed": true,
+      "detail": {
+        "reply": "Your role (guest) is not permitted to access the accounting domain."
+      }
+    },
+    {
+      "capability": "3_role_based_redaction",
+      "passed": true,
+      "detail": {
+        "reply_prefix": "OFBiz demo Invoice records (10 shown):\n- partyIdFrom=Company, invoiceTypeId=SALES_INVOICE, dueDate=2006-05-25T12:46:27.122+00:00, description=This is the first invoice number to Ac"
+      }
+    },
+    {
+      "capability": "4_proactive_alerts_digest",
+      "passed": true,
+      "detail": {
+        "alert_count": 3,
+        "reply": "Proactive OFBiz alert digest (3 items):\n- [WARNING] Shipment 9998 is SHIPMENT_INPUT \u2014 Order DEMO10090 | carrier unassigned\n- [WARNING] Low ATP stock on GZ-2644 \u2014 ATP 5.0 | QOH 5.0\n"
+      }
+    },
+    {
+      "capability": "5_document_field_extraction",
+      "passed": true,
+      "detail": {
+        "fields": {
+          "orderId": "WSCO10005",
+          "productId": "GZ-1000",
+          "quantity": "3",
+          "unitPrice": "15.99"
+        }
+      }
+    },
+    {
+      "capability": "6_human_handoff_ticket_queue",
+      "passed": true,
+      "detail": {
+        "ticket_count": 0
+      }
+    },
+    {
+      "capability": "7_feedback_analytics",
+      "passed": true,
+      "detail": {
+        "requests": 57,
+        "positive": 7
+      }
+    }
+  ]
+}

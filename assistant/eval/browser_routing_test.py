@@ -89,6 +89,9 @@ def main() -> int:
         assert any(c["url"].startswith(ASSISTANT_URL + "/auth") for c in api_calls), "browser did not call assistant /auth"
 
         for name, query, expected_domain in BROWSER_CASES:
+            # Structured attribute/data popups are modal; dismiss before typing in the composer.
+            while page.get_by_role("dialog").count():
+                page.get_by_role("dialog").get_by_role("button", name="Close").click()
             before = len(api_calls)
             badges_before = page.locator("text=Routed via Assistant").count()
             page.get_by_placeholder("Ask OFBiz assistant...").fill(query)

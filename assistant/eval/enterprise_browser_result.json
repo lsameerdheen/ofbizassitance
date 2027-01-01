@@ -1,0 +1,73 @@
+{
+  "passed": 13,
+  "total": 13,
+  "assistant_calls": 8,
+  "non_assistant_calls": 0,
+  "checks": [
+    {
+      "name": "browser_login_via_assistant",
+      "passed": true,
+      "detail": "logged in at http://localhost:5173"
+    },
+    {
+      "name": "4_proactive_alerts_ui",
+      "passed": true,
+      "detail": "live OFBiz alert displayed in Enterprise Hub"
+    },
+    {
+      "name": "4_proactive_digest_banner_ui",
+      "passed": true,
+      "detail": "proactive digest banner displayed in chat"
+    },
+    {
+      "name": "3_role_and_write_gate_controls",
+      "passed": true,
+      "detail": "viewer role + require confirmation selected"
+    },
+    {
+      "name": "1_action_confirmation_preview_ui",
+      "passed": true,
+      "detail": "destructive action preview shown before execution"
+    },
+    {
+      "name": "1_action_confirmation_discard_ui",
+      "passed": true,
+      "detail": "discarded without executing in OFBiz"
+    },
+    {
+      "name": "2_audit_citations_ui",
+      "passed": true,
+      "detail": "citations expanded in chat"
+    },
+    {
+      "name": "2_transcript_download_ui",
+      "passed": true,
+      "detail": "ofbiz-transcript-sess_ofbiz_j0vbugqz.md"
+    },
+    {
+      "name": "7_feedback_ui",
+      "passed": true,
+      "detail": "feedback command persisted"
+    },
+    {
+      "name": "7_saved_templates_ui",
+      "passed": true,
+      "detail": "saved template listed"
+    },
+    {
+      "name": "7_analytics_ui",
+      "passed": true,
+      "detail": "usage analytics rendered"
+    },
+    {
+      "name": "6_ticket_queue_ui",
+      "passed": true,
+      "detail": "ticket queue accessible"
+    },
+    {
+      "name": "assistant_only_browser_routing",
+      "passed": true,
+      "detail": "8 assistant calls, 0 other calls"
+    }
+  ]
+}

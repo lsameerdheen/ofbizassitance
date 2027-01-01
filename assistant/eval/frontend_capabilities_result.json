@@ -1,0 +1,31 @@
+{
+  "frontend_url": "http://localhost:5173",
+  "assistant_url": "http://localhost:8087",
+  "checks": {
+    "quick_operation_sends_default_query": true,
+    "no_structured_records_in_chat": true,
+    "structured_data_subject_headline": true,
+    "structured_data_filters": true,
+    "structured_data_pagination": true,
+    "structured_data_filter_applies": true,
+    "no_read_aloud_consent_prompt": true,
+    "auto_reads_reply_without_consent": true,
+    "mute_indicator": true,
+    "mute_suppresses_speech": true,
+    "mute_suppresses_prompt": true,
+    "attribute_form_popup": true,
+    "attribute_form_feeds_done_answer": true,
+    "speech_to_query": true,
+    "assistant_only_browser_traffic": true
+  },
+  "chat_messages": [
+    "list the product catalog for create order",
+    "list sales invoices",
+    "I am deeply disappointed with the shipment delay for order #10024. Your system says I can click here to initiate a return, but I am NOT asking for a refund yet. I just want to know if my replacement parts can be expedited, although if that is impossible, I might have to cancel the entire contract entirely. Please advise immediately.",
+    "Done. Here are the requested values: Shipment Area=outbound/picking, Order ID (orderId)=10024.",
+    "list sales invoices"
+  ],
+  "non_assistant_calls": [],
+  "passed": true,
+  "screenshot": "D:\\workspace\\ameersoftware\\learning\\pythonml\\genai\\ofbizassistance\\assistant\\eval\\frontend_capabilities.png"
+}

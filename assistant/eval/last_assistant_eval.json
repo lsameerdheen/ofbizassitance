@@ -12,8 +12,8 @@
       "routed_to": "http://orders:8089/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 109.1,
-      "reply_excerpt": "Order (not provided): could not retrieve live order/shipment records from OFBiz with available access. To determine cancellation: compare Shipment.estimatedArrivalDate/estimatedDeliveryDate against the confirmed delivery date. If ETA is after confirmed delivery date, cancellation is recommended (sub",
+      "elapsed_s": 70.7,
+      "reply_excerpt": "Created a new OFBiz sales order: WSCO10010 (demo customer DemoCustomer, product GZ-1000).\n- Item: GZ-1000 x1.0 @ USD 15.99 - Tiny Gizmo\nSales orders currently in OFBiz (10):\n- WSCO10010: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T14:56:10.114+00:00\n- WSCO10009: status=ORDER_AP",
       "llm_judge": {
         "status": "skipped"
       }
@@ -28,7 +28,7 @@
       "routed_to": "http://purchaseorder:8090/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 139.5,
+      "elapsed_s": 162.0,
       "reply_excerpt": "I understand you want to create a purchase order request, but I need a bit more detail to proceed. Please clarify what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -44,8 +44,8 @@
       "routed_to": "http://accounting:8091/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 58.6,
-      "reply_excerpt": "I need which area this is about (invoicing, payments, ledger, budgeting, or assets), what you want to do (for example: create, check, apply, settle, void, post, close, archive).",
+      "elapsed_s": 62.1,
+      "reply_excerpt": "OFBiz demo Invoice records (10 shown):\n- partyIdFrom=Company, invoiceTypeId=SALES_INVOICE, dueDate=2006-05-25T12:46:27.122+00:00, description=This is the first invoice number to AcctBuyer, invoiceDate=2006-04-25T12:46:27.122+00:00, currencyUomId=USD, statusId=INVOICE_IN_PROCESS, invoiceId=demo10000\n",
       "llm_judge": {
         "status": "skipped"
       }
@@ -60,7 +60,7 @@
       "routed_to": "http://shipment:8092/chat",
       "chat_http": 200,
       "priority": "urgent",
-      "elapsed_s": 191.5,
+      "elapsed_s": 176.8,
       "reply_excerpt": "I can help with that. Please provide which shipment area this is about (outbound/picking, packing/carrier, delivery/receipt).",
       "llm_judge": {
         "status": "skipped"
@@ -76,8 +76,8 @@
       "routed_to": "http://facility_inventory:8093/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 159.5,
-      "reply_excerpt": "For this stocktake request, I need the inventory item ID (e.g. ITEM-2001).",
+      "elapsed_s": 120.1,
+      "reply_excerpt": "OFBiz demo InventoryItem records (10 shown):\n- quantityOnHandTotal=20.0, availableToPromiseTotal=20.0, inventoryItemTypeId=NON_SERIAL_INV_ITEM, locationSeqId=TLTLTLUL01, facilityId=WebStoreWarehouse, productId=MAT_A_COST, accountingQuantityTotal=20.0, inventoryItemId=9029\n- quantityOnHandTotal=20.0,",
       "llm_judge": {
         "status": "skipped"
       }
@@ -92,7 +92,7 @@
       "routed_to": "http://party:8094/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 141.5,
+      "elapsed_s": 138.8,
       "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -108,7 +108,7 @@
       "routed_to": "http://product:8095/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 129.9,
+      "elapsed_s": 139.8,
       "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -124,7 +124,7 @@
       "routed_to": "http://marketing:8096/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 142.2,
+      "elapsed_s": 162.2,
       "reply_excerpt": "I understand you want to create a campaign record, but I need a bit more detail to proceed. Please clarify what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -140,7 +140,7 @@
       "routed_to": "http://humanres:8097/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 124.2,
+      "elapsed_s": 127.6,
       "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -156,7 +156,7 @@
       "routed_to": "http://content:8098/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 148.0,
+      "elapsed_s": 157.5,
       "reply_excerpt": "I understand you want to create a web site record, but I need a bit more detail to proceed. Please clarify what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -172,7 +172,7 @@
       "routed_to": "http://security:8099/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 124.5,
+      "elapsed_s": 129.8,
       "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -188,7 +188,7 @@
       "routed_to": "http://workeffort:8101/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 73.6,
+      "elapsed_s": 74.2,
       "reply_excerpt": "I can assist with OFBiz tasks. Please provide the relevant ID and what you need.",
       "llm_judge": {
         "status": "skipped"
@@ -204,7 +204,7 @@
       "routed_to": "http://other:8100/chat",
       "chat_http": 200,
       "priority": "normal",
-      "elapsed_s": 85.4,
+      "elapsed_s": 81.9,
       "reply_excerpt": "To create this reference-data record, I need the unit-of-measure ID (uomId).",
       "llm_judge": {
         "status": "skipped"

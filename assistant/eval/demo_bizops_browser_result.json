@@ -1,0 +1,214 @@
+{
+  "frontend_url": "http://localhost:5173",
+  "assistant_url": "http://localhost:8087",
+  "ofbiz_url": "http://localhost:8080",
+  "login": {
+    "user": "admin",
+    "via": "frontend",
+    "token_received": true
+  },
+  "api_calls": [
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/auth"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8087/chat"
+    }
+  ],
+  "non_assistant_calls": [],
+  "results": [
+    {
+      "case": "example_1_order_shipment_decision",
+      "passed": true,
+      "score": 1.0,
+      "checks": {
+        "order_status_matches_api": true,
+        "shipment_id_matches_api": true,
+        "shipment_status_matches_api": true,
+        "order_item_matches_api": true,
+        "eta_grounded": true,
+        "cancellation_decision_consistent": true,
+        "routed_via_assistant": true,
+        "expected_domain_service": true,
+        "non_empty_grounded_reply": true
+      },
+      "evidence": {
+        "orderId": "DEMO10090",
+        "orderStatus": "ORDER_APPROVED",
+        "shipmentId": "9998",
+        "shipmentStatus": "SHIPMENT_INPUT",
+        "estimatedArrivalDate": null,
+        "confirmedDeliveryDate": null,
+        "orderItems": [
+          {
+            "productId": "GZ-2644",
+            "quantity": 2.0
+          }
+        ]
+      },
+      "llm_judge": null,
+      "route_badge": "Routed via Assistant \u2192 http://shipment:8092/chat",
+      "reply": "Order DEMO10090 (OFBiz demo data):\n- Order status: ORDER_APPROVED | type: SALES_ORDER | grand total: 50.85 USD\n- Order items: GZ-2644 x2.0 @ 38.4 (Round Gizmo)\n- Associated shipment: 9998, status=SHIPMENT_INPUT, type=SALES_SHIPMENT, origin facility=WebStoreWarehouse, ship-to party=DemoCustomer, estimated ship cost=12.45\n- Carrier/service: UPS / NEXT_DAY (ship group 00001)\n- Estimated delivery/arrival date: not populated for this demo shipment; confirmed delivery date in OrderDeliverySchedule: not recorded\nDecision: Cancellation is NOT automatically recommended: this demo shipment is still in SHIPMENT_INPUT (not yet dispatched) and no confirmed delivery date / shipment ETA pair is stored to prove a late arrival. Expedite the shipment before dispatch; cancel only with explicit customer confirmation.",
+      "elapsed_sec": 106.1
+    },
+    {
+      "case": "example_2_angry_shipment_delay",
+      "passed": true,
+      "score": 1.0,
+      "checks": {
+        "order_status_matches_api": true,
+        "shipment_id_matches_api": true,
+        "shipment_status_matches_api": true,
+        "order_item_matches_api": true,
+        "eta_grounded": true,
+        "cancellation_decision_consistent": true,
+        "urgent_priority": true,
+        "no_return_or_refund_initiated": true,
+        "expedite_option_present": true,
+        "cancel_option_present": true,
+        "routed_via_assistant": true,
+        "expected_domain_service": true,
+        "non_empty_grounded_reply": true
+      },
+      "evidence": {
+        "orderId": "DEMO10090",
+        "orderStatus": "ORDER_APPROVED",
+        "shipmentId": "9998",
+        "shipmentStatus": "SHIPMENT_INPUT",
+        "estimatedArrivalDate": null,
+        "confirmedDeliveryDate": null,
+        "orderItems": [
+          {
+            "productId": "GZ-2644",
+            "quantity": 2.0
+          }
+        ]
+      },
+      "llm_judge": null,
+      "route_badge": "Routed via Assistant \u2192 http://shipment:8092/chat",
+      "reply": "Order DEMO10090 (OFBiz demo data):\n- Order status: ORDER_APPROVED | type: SALES_ORDER | grand total: 50.85 USD\n- Order items: GZ-2644 x2.0 @ 38.4 (Round Gizmo)\n- Associated shipment: 9998, status=SHIPMENT_INPUT, type=SALES_SHIPMENT, origin facility=WebStoreWarehouse, ship-to party=DemoCustomer, estimated ship cost=12.45\n- Carrier/service: UPS / NEXT_DAY (ship group 00001)\n- Estimated delivery/arrival date: not populated for this demo shipment; confirmed delivery date in OrderDeliverySchedule: not recorded\nI understand your concern and have treated this as urgent.\nNo return or refund has been initiated - you explicitly asked not to start one.\nExpedite option: the shipment has not left the warehouse yet, so it can be prioritised with the current carrier (UPS / NEXT_DAY) from WebStoreWarehouse.\nDecision: Cancellation is NOT automatically recommended: this demo shipment is still in SHIPMENT_INPUT (not yet dispatched) and no confirmed delivery date / shipment ETA pair is stored to prove a late arrival. Expedite the shipment before dispatch; cancel only with explicit customer confirmation.",
+      "elapsed_sec": 104.7
+    },
+    {
+      "case": "example_3_product_catalog",
+      "passed": true,
+      "score": 1.0,
+      "checks": {
+        "catalog_matches_api": true,
+        "browse_root_matches_api": true,
+        "products_from_category_api": true,
+        "price_matches_api": true,
+        "routed_via_assistant": true,
+        "expected_domain_service": true,
+        "non_empty_grounded_reply": true
+      },
+      "evidence": {
+        "prodCatalogId": "DemoCatalog",
+        "browseRoots": [
+          "CATALOG1"
+        ],
+        "sampleProducts": [
+          "GZ-DIG",
+          "GZ-NEWS-1MO",
+          "GZ-BASKET",
+          "GZ-BASKET-PICK",
+          "GZ-1000",
+          "GZ-1001"
+        ],
+        "defaultPriceUSD": 15.99
+      },
+      "llm_judge": null,
+      "route_badge": "Routed via Assistant \u2192 http://product:8095/chat",
+      "reply": "OFBiz demo product catalog available for creating a sales order:\n- Catalog: DemoCatalog (Demo Catalog)\n- Browse root categories: CATALOG1\n- Categories: CATALOG1=Demo Browse Root; 100=long description of Gizmos; 200=long description of Widgets; 101=long description of Small Gizmos; 102=long description of Large Gizmos; 201=long description of Small Widgets; 202=long description of Large Widgets; 2011=long description of Mini Widgets\n- Products in Gizmos (category 100, 15 members), sample with USD default price:\n  * GZ-DIG - Digital Gizmo (USD 55.99)\n  * GZ-NEWS-1MO - Gizmo Newsletter 1 Month (USD 3.99)\n  * GZ-BASKET - Gizmo Basket (USD 150.0)\n  * GZ-BASKET-PICK - Gizmo Basket Assembly Pick (USD 150.0)\n  * GZ-1000 - Tiny Gizmo (USD 15.99)\n  * GZ-1001 - Nan Gizmo (USD 25.99)",
+      "elapsed_sec": 86.5
+    },
+    {
+      "case": "example_4_create_sales_order",
+      "passed": true,
+      "score": 1.0,
+      "checks": {
+        "created_order_exists_in_ofbiz": true,
+        "created_order_item_matches_api": true,
+        "listed_orders_match_api": true,
+        "order_status_matches_api": true,
+        "routed_via_assistant": true,
+        "expected_domain_service": true,
+        "non_empty_grounded_reply": true
+      },
+      "evidence": {
+        "createdOrderId": "WSCO10014",
+        "salesOrderIds": [
+          "WSCO10004",
+          "WSCO10005",
+          "WSCO10006",
+          "WSCO10007",
+          "WSCO10008",
+          "WSCO10009",
+          "WSCO10010",
+          "WSCO10012",
+          "WSCO10013",
+          "WSCO10014"
+        ],
+        "createdItems": [
+          {
+            "orderId": "WSCO10014",
+            "createdStamp": "2027-01-01T15:00:41.206+00:00",
+            "itemDescription": "Tiny Gizmo",
+            "selectedAmount": 0.0,
+            "orderItemSeqId": "00001",
+            "unitPrice": 15.99,
+            "productId": "GZ-1000",
+            "createdTxStamp": "2027-01-01T15:00:34.907+00:00",
+            "lastUpdatedTxStamp": "2027-01-01T15:00:34.907+00:00",
+            "statusId": "ITEM_APPROVED",
+            "isPromo": "N",
+            "isModifiedPrice": "N",
+            "unitListPrice": 15.0,
+            "orderItemTypeId": "PRODUCT_ORDER_ITEM",
+            "lastUpdatedStamp": "2027-01-01T15:00:51.837+00:00",
+            "quantity": 1.0,
+            "changeByUserLoginId": "admin"
+          },
+          {
+            "orderId": "WSCO10014",
+            "createdStamp": "2027-01-01T15:00:41.225+00:00",
+            "itemDescription": "Micro Chrome Widget",
+            "selectedAmount": 0.0,
+            "orderItemSeqId": "00002",
+            "unitPrice": 59.99,
+            "productId": "WG-1111",
+            "createdTxStamp": "2027-01-01T15:00:34.907+00:00",
+            "lastUpdatedTxStamp": "2027-01-01T15:00:34.907+00:00",
+            "statusId": "ITEM_APPROVED",
+            "isPromo": "Y",
+            "isModifiedPrice": "N",
+            "unitListPrice": 60.0,
+            "orderItemTypeId": "PRODUCT_ORDER_ITEM",
+            "lastUpdatedStamp": "2027-01-01T15:00:51.848+00:00",
+            "quantity": 1.0,
+            "changeByUserLoginId": "admin"
+          }
+        ]
+      },
+      "llm_judge": null,
+      "route_badge": "Routed via Assistant \u2192 http://orders:8089/chat",
+      "reply": "Created a new OFBiz sales order: WSCO10014 (demo customer DemoCustomer, product GZ-1000).\n- Item: GZ-1000 x1.0 @ USD 15.99 - Tiny Gizmo\nSales orders currently in OFBiz (10):\n- WSCO10014: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2027-01-01T15:00:41.110+00:00\n- WSCO10013: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2027-01-01T02:36:24.131+00:00\n- WSCO10012: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T16:54:57.287+00:00\n- WSCO10010: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T14:56:10.114+00:00\n- WSCO10009: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T14:27:26.583+00:00\n- WSCO10008: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T13:48:05.029+00:00\n- WSCO10007: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T13:42:48.078+00:00\n- WSCO10006: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T13:26:05.476+00:00\n- WSCO10005: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T13:25:14.464+00:00\n- WSCO10004: status=ORDER_APPROVED, grandTotal=14.39 USD, orderDate=2026-12-31T13:23:04.843+00:00",
+      "elapsed_sec": 108.1
+    }
+  ],
+  "passed": true
+}

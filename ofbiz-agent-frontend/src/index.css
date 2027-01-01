@@ -2,114 +2,232 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Template-aligned typography and Material Symbols (OFBiz Assistant Portal HTML) */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
+  --sans: 'Radio Canada Big', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'Red Hat Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Spline Sans Mono', ui-monospace, Consolas, monospace;
+  font-family: var(--sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+body { margin: 0; min-width: 320px; }
+#root { min-height: 100vh; }
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  font-size: 20px;
+}
+[hidden] { display: none !important; }
+
+/* Theme tokens used by component logic + template-aligned palette */
+:root[data-ofbiz-theme='light'] {
+  --ofbiz-bg: #FBF8FF;
+  --ofbiz-surface: #FFFFFF;
+  --ofbiz-surface-2: #F4F2FC;
+  --ofbiz-border: #C4C5D5;
+  --ofbiz-text: #1A1B22;
+  --ofbiz-muted: #444653;
+  --ofbiz-accent: #00288E;
+  --ofbiz-accent-text: #FFFFFF;
+  --ofbiz-focus: #1E40AF;
+  --ui-overlay: rgba(26, 27, 34, 0.5);
+  --ui-panel: #FFFFFF;
+  --ui-panel-2: #F4F2FC;
+  --ui-surface: #EEEDF7;
+  --ui-surface-high: #E8E7F1;
+  --ui-border: #C4C5D5;
+  --ui-text: #1A1B22;
+  --ui-muted: #444653;
+  --ui-primary: #00288E;
+  --ui-primary-hover: #1E40AF;
+  --ui-primary-text: #FFFFFF;
+  --ui-primary-soft-bg: #EEEDF7;
+  --ui-primary-soft-text: #00288E;
+  --ui-danger: #BA1A1A;
+  --ui-danger-bg: #FFDAD6;
+  --ui-danger-text: #410002;
+  --ui-warning: #B45309;
+  --ui-warning-bg: #FFDAD6;
+  --ui-warning-text: #410002;
+  --ui-success: #15803D;
+  --ui-success-bg: #E8F5EC;
+  --ui-neutral-btn: #F4F2FC;
+  --ui-neutral-btn-hover: #E8E7F1;
+  color-scheme: light;
+}
+:root[data-ofbiz-theme='dark'] {
+  --ofbiz-bg: #12131A;
+  --ofbiz-surface: #1A1B22;
+  --ofbiz-surface-2: #1E1F26;
+  --ofbiz-border: #444653;
+  --ofbiz-text: #E3E1EB;
+  --ofbiz-muted: #C4C5D5;
+  --ofbiz-accent: #B8C4FF;
+  --ofbiz-accent-text: #002584;
+  --ofbiz-focus: #B8C4FF;
+  --ui-overlay: rgba(0, 0, 0, 0.7);
+  --ui-panel: #1A1B22;
+  --ui-panel-2: #1E1F26;
+  --ui-surface: #1E1F26;
+  --ui-surface-high: #282A31;
+  --ui-border: #444653;
+  --ui-text: #E3E1EB;
+  --ui-muted: #C4C5D5;
+  --ui-primary: #B8C4FF;
+  --ui-primary-hover: #BBC4F6;
+  --ui-primary-text: #002584;
+  --ui-primary-soft-bg: #282A31;
+  --ui-primary-soft-text: #B8C4FF;
+  --ui-danger: #FFB4AB;
+  --ui-danger-bg: #93000A;
+  --ui-danger-text: #FFDAD6;
+  --ui-warning: #BD6725;
+  --ui-warning-bg: #872D00;
+  --ui-warning-text: #FFDAD0;
+  --ui-success: #2E8E52;
+  --ui-success-bg: #1E3A28;
+  --ui-neutral-btn: #1E1F26;
+  --ui-neutral-btn-hover: #282A31;
+  color-scheme: dark;
+}
+:root[data-ofbiz-theme='high-contrast'] {
+  --ofbiz-bg: #000000;
+  --ofbiz-surface: #000000;
+  --ofbiz-surface-2: #0a0a0a;
+  --ofbiz-border: #ffffff;
+  --ofbiz-text: #ffffff;
+  --ofbiz-muted: #f5f5f5;
+  --ofbiz-accent: #ffe600;
+  --ofbiz-accent-text: #000000;
+  --ofbiz-focus: #00ffff;
+  --ui-overlay: rgba(0, 0, 0, 0.85);
+  --ui-panel: #000000;
+  --ui-panel-2: #0a0a0a;
+  --ui-surface: #0a0a0a;
+  --ui-surface-high: #141414;
+  --ui-border: #ffffff;
+  --ui-text: #ffffff;
+  --ui-muted: #f5f5f5;
+  --ui-primary: #ffe600;
+  --ui-primary-hover: #fff36b;
+  --ui-primary-text: #000000;
+  --ui-primary-soft-bg: #141414;
+  --ui-primary-soft-text: #ffe600;
+  --ui-danger: #ff8a80;
+  --ui-danger-bg: #330000;
+  --ui-danger-text: #ff8a80;
+  --ui-warning: #ffe600;
+  --ui-warning-bg: #332b00;
+  --ui-warning-text: #ffe600;
+  --ui-success: #66ff99;
+  --ui-success-bg: #002912;
+  --ui-neutral-btn: #0a0a0a;
+  --ui-neutral-btn-hover: #1a1a1a;
+  color-scheme: dark;
+}
+
+.ofbiz-app {
+  background: var(--ofbiz-bg);
+  color: var(--ofbiz-text);
+  min-height: 100vh;
+  font-size: calc(15px * var(--ofbiz-font-scale, 1));
+  font-family: var(--sans);
+}
+
+.ofbiz-app :is(button, input, select, textarea, summary, a):focus-visible {
+  outline: 3px solid var(--ofbiz-focus);
+  outline-offset: 2px;
+}
+.ofbiz-app button { min-height: 36px; }
+.ofbiz-app [data-touch='true'] button { min-height: 44px; }
+
+.ofbiz-skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  padding: 8px 14px; background: var(--ofbiz-accent); color: var(--ofbiz-accent-text); font-weight: 700;
+}
+.ofbiz-skip-link:focus { left: 8px; top: 8px; }
+
+/* Map popup/component utility classes onto the template's adaptive tokens
+   so dialogs, confirmation previews and the Enterprise Hub follow the active theme. */
+.ofbiz-app .bg-black\/70,
+.ofbiz-app .bg-black\/60,
+.ofbiz-app .bg-black\/50 { background: var(--ui-overlay) !important; }
+.ofbiz-app .bg-slate-950,
+.ofbiz-app .bg-slate-900,
+.ofbiz-app .bg-slate-800,
+.ofbiz-app .bg-slate-700 { background: var(--ui-panel-2) !important; }
+.ofbiz-app .bg-slate-950\/70,
+.ofbiz-app .bg-slate-950\/60 { background: var(--ui-panel-2) !important; }
+.ofbiz-app .bg-slate-800\/60 { background: var(--ui-surface-high) !important; }
+.ofbiz-app .border-slate-800,
+.ofbiz-app .border-slate-700 { border-color: var(--ui-border) !important; }
+.ofbiz-app .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: var(--ui-border) !important; }
+.ofbiz-app .text-slate-100,
+.ofbiz-app .text-slate-200,
+.ofbiz-app .text-slate-300 { color: var(--ui-text) !important; }
+.ofbiz-app .text-slate-400,
+.ofbiz-app .text-slate-500 { color: var(--ui-muted) !important; }
+.ofbiz-app .placeholder\:text-slate-400::placeholder { color: var(--ui-muted) !important; }
+.ofbiz-app .text-sky-400,
+.ofbiz-app .text-sky-300,
+.ofbiz-app .text-sky-200 { color: var(--ui-primary-soft-text) !important; }
+.ofbiz-app .hover\:text-sky-300:hover { color: var(--ui-primary) !important; }
+.ofbiz-app .bg-sky-600,
+.ofbiz-app .bg-sky-600\/20,
+.ofbiz-app .bg-sky-500\/10 { background: var(--ui-primary) !important; color: var(--ui-primary-text) !important; }
+.ofbiz-app .hover\:bg-sky-500:hover { background: var(--ui-primary-hover) !important; }
+.ofbiz-app .border-sky-500\/40,
+.ofbiz-app .border-sky-500\/30,
+.ofbiz-app .focus\:border-sky-500:focus { border-color: var(--ui-primary) !important; }
+.ofbiz-app .text-amber-200,
+.ofbiz-app .text-amber-100 { color: var(--ui-warning-text) !important; }
+.ofbiz-app .border-amber-500\/40,
+.ofbiz-app .border-amber-300,
+.ofbiz-app .border-amber-200,
+.ofbiz-app .border-amber-600\/30 { border-color: var(--ui-warning) !important; }
+.ofbiz-app .bg-amber-500\/10,
+.ofbiz-app .bg-amber-600\/30,
+.ofbiz-app .bg-amber-50,
+.ofbiz-app .bg-amber-900\/20,
+.ofbiz-app .bg-amber-500\/30 { background: var(--ui-warning-bg) !important; }
+.ofbiz-app .text-light-warning,
+.ofbiz-app .text-dark-warning,
+.ofbiz-app .text-amber-900 { color: var(--ui-warning) !important; }
+.ofbiz-app .bg-red-600\/30,
+.ofbiz-app .bg-red-500\/10,
+.ofbiz-app .border-red-500\/40 { background: var(--ui-danger-bg) !important; border-color: var(--ui-danger) !important; }
+.ofbiz-app .text-red-100,
+.ofbiz-app .text-red-200 { color: var(--ui-danger-text) !important; }
+.ofbiz-app .bg-emerald-600\/80,
+.ofbiz-app .hover\:bg-emerald-500:hover { background: var(--ui-success) !important; color: #FFFFFF !important; }
+.ofbiz-app .text-light-success,
+.ofbiz-app .text-dark-success { color: var(--ui-success) !important; }
+.ofbiz-app .bg-green-50,
+.ofbiz-app .bg-green-900\/20 { background: var(--ui-success-bg) !important; }
+.ofbiz-app .border-green-200,
+.ofbiz-app .border-green-800 { border-color: var(--ui-success) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ofbiz-app *, .ofbiz-app *::before, .ofbiz-app *::after {
+    animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
   }
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+:root[data-ofbiz-reduce-motion='true'] .ofbiz-app * {
+  animation-duration: 0.001ms !important; transition-duration: 0.001ms !important;
 }
 
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+/* Keep the template's body-md metrics when legacy text-sm is also applied. */
+.ofbiz-app .text-body-md.text-sm { font-size: 14px; line-height: 21px; letter-spacing: 0px; }
