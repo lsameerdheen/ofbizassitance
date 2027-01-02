@@ -10,9 +10,9 @@ __pycache__/
 venv/
 
 # Env/secrets
-.env
-.env.*
-env.txt
+#.env
+#.env.*
+#env.txt
 _tmp_token.txt
 
 # Runtime/local
