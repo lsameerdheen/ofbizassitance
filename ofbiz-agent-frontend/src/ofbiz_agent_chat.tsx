@@ -615,10 +615,10 @@ export default function ChatApp() {
   }
 
   return (
-    <div className="ofbiz-app min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-touch="true">
+    <div className="ofbiz-app ofbiz-chat-shell bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-touch="true">
       <a href="#ofbiz-chat-main" className="ofbiz-skip-link">Skip to conversation</a>
-      <div className="min-h-screen flex flex-col">
-        <header className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-md">
+      <div className="flex-1 min-h-0 flex flex-col">
+        <header className="shrink-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-md">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
               <div className="flex items-center gap-gutter-sm">
@@ -685,7 +685,7 @@ export default function ChatApp() {
           </div>
         </header>
 
-        <div className="flex-1 w-full max-w-7xl mx-auto px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+        <div className="flex-1 min-h-0 w-full max-w-7xl mx-auto px-gutter-lg py-gutter-md flex flex-col gap-gutter-md overflow-y-auto lg:overflow-hidden ofbiz-chat-scroll">
           {alerts.length > 0 && !enterpriseOpen && !offline && (
             <div role="status" className="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
               <div className="flex items-center gap-gutter-sm">
@@ -703,8 +703,8 @@ export default function ChatApp() {
           {offline && <div role="status" className="rounded border border-light-warning dark:border-dark-warning bg-amber-50 dark:bg-amber-900/20 px-gutter-md py-gutter-sm text-body-sm text-light-warning dark:text-dark-warning flex flex-wrap items-center justify-between gap-2"><span>Offline / mobile mode: showing cached conversation. Data is stale{sinceString(offlineSince)}. No live OFBiz calls are made until you reconnect.</span><button type="button" onClick={toggleOffline} className="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant">Reconnect</button></div>}
           {helpOpen && <div className="rounded border border-light-primary/30 dark:border-dark-primary/30 bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md text-body-sm"><div className="flex items-center justify-between gap-2 mb-1"><strong>Accessibility & voice shortcuts</strong><button type="button" onClick={() => setHelpOpen(false)} className="text-light-on-surface-variant dark:text-dark-on-surface-variant">Close help</button></div><p>Speak Query dictates into the editable composer; review and click Send. Read-aloud follows the Governance option (Auto read or Silent) with no consent prompt; use Mute Speaker to suppress audio. Per-message Read/Stop reading controls are on every reply. Structured records appear only in the Data Explorer popup with sort, filters, pagination, export and drill-down. All dialogs close with Escape.</p></div>}
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-gutter-md items-start">
-            <aside className={`${mobileNavOpen ? 'block' : 'hidden'} lg:block lg:col-span-1 flex flex-col gap-gutter-md`} aria-label="Assistant controls">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-gutter-md items-start lg:items-stretch lg:h-full min-h-0">
+            <aside className={`${mobileNavOpen ? 'block' : 'hidden'} lg:block lg:col-span-1 flex flex-col gap-gutter-md lg:h-full lg:min-h-0 lg:overflow-y-auto ofbiz-chat-scroll`} aria-label="Assistant controls">
               <section className="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
                 <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Session info</h2>
                 <dl className="flex flex-col gap-gutter-xs text-body-sm">
@@ -767,8 +767,8 @@ export default function ChatApp() {
               </section>
             </aside>
 
-            <main id="ofbiz-chat-main" className="lg:col-span-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col min-h-[70vh]">
-              <div className="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <main id="ofbiz-chat-main" className="lg:col-span-3 h-[75vh] lg:h-full min-h-0 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-hidden">
+              <div className="shrink-0 px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex items-center gap-gutter-sm">
                   <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">OFBiz Assistant Session</span>
                   <span className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Assistant API: {endpoints.chat} · OFBiz Assistant Session ({username}) · Plain-English replies · Structured results open in popup</span>
@@ -789,7 +789,7 @@ export default function ChatApp() {
                 </div>
               )}
 
-              <div className="flex-1 p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto">
+              <div className="flex-1 min-h-0 p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto ofbiz-chat-scroll">
                 {messages.map((m, i) => (
                   <div key={i} className={m.role === 'user' ? 'ml-auto max-w-2xl rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs' : 'mr-auto max-w-2xl rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-md flex flex-col gap-gutter-sm'}>
                     <div className="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -873,13 +873,13 @@ export default function ChatApp() {
               </div>
 
               {suggestions.length > 0 && !offline && (
-                <div className="px-gutter-lg py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex flex-wrap items-center gap-gutter-sm">
+                <div className="shrink-0 px-gutter-lg py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex flex-wrap items-center gap-gutter-sm">
                   <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Suggested follow-ups:</span>
                   {suggestions.slice(0, 4).map((s, si) => <button key={`${s}-${si}`} type="button" onClick={() => sendMessage(s)} className="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-primary dark:text-dark-primary hover:bg-light-surface-container">{s.slice(0, 64)}</button>)}
                 </div>
               )}
 
-              <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-end gap-gutter-sm relative">
+              <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="shrink-0 p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-end gap-gutter-sm relative">
                 <div className="flex-1 relative">
                   <input ref={composerRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask OFBiz assistant..." aria-label="Ask OFBiz assistant" aria-autocomplete="list" aria-expanded={completionSuggestions.length > 0} className="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface text-body-md px-gutter-md py-gutter-sm placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
                   {completionSuggestions.length > 0 && (

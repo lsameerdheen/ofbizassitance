@@ -47,6 +47,9 @@ Lean entry point using **progressive disclosure**: load supporting files in `ref
 - **R10 – LiteLLM UI:** Enable and expose LiteLLM UI on port `4000` (`/ui`) via OpenShift Route using `litellm-secret`.
 - **R11 – Single secrets source:** All in-cluster secrets live in `openshift/secrets.yaml` (6 Secrets). Never create ad-hoc secrets or commit real values.
 - **R12 – OC connection hygiene:** `$OC_TOKEN` and `$OC_SERVER` come from shell env or user prompt only — never from `.env`, never in Secrets/pods.
+- **R13 – Clean redeploy:** On redeploy, delete every pod and Deployment except `ofbiz-postgres` (OFBiz persistence). If OFBiz tables/data exist in PostgreSQL, start the `ofbiz` Deployment from that existing database — do not rebuild or reload OFBiz data. All other components are deployed clean from canonical GitHub manifests/images.
+- **R14 – One container per component:** Each Deployment has exactly one container and one pod; never deploy an alternate container or extra variant alongside a component.
+- **R15 – Fresh build pods & registry cleanup:** Builds always run in new build pods (`oc start-build`). After a build completes (or is cancelled/failed), delete the build pod. Remove older images from each ImageStream/internal registry so only the current image (and the active digest, if pinned) remains.
 
 ## Workflow
 1. **Verify OC Auth:** Confirm `$OC_TOKEN` and `$OC_SERVER` in shell env; if missing, prompt user and run `oc login`.

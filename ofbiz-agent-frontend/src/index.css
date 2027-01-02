@@ -147,6 +147,19 @@ body { margin: 0; min-width: 320px; }
   font-family: var(--sans);
 }
 
+/* Keep the chat session inside the viewport; only the message list scrolls. */
+.ofbiz-chat-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ofbiz-chat-scroll {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
 .ofbiz-app :is(button, input, select, textarea, summary, a):focus-visible {
   outline: 3px solid var(--ofbiz-focus);
   outline-offset: 2px;

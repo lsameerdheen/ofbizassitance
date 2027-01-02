@@ -65,6 +65,9 @@ This is the **entry-point skill** for deploying and operating the OFBiz Assistan
 - **GitHub-only source:** Both sub-skills clone source exclusively from `github.com/lsameerdheen/erp` (`MSM`) and `github.com/lsameerdheen/ofbizassitance` (`master`). Never use local host source directories.
 - **Secret hygiene:** Never print, echo, or commit secret values in plaintext.
 - **Approval gates:** Both sub-skills require explicit user approval before installing missing dependencies or running `git commit` / `git push`.
+- **Deployment topology (standing rule):** One component = one Deployment = one pod = one container. Never add an alternate or extra container/variant for a component.
+- **OpenShift clean redeploy (standing rule):** Before redeploying, delete all pods and Deployments except `ofbiz-postgres` (the persistent store for OFBiz). If OFBiz data already exists in PostgreSQL, start the `ofbiz` server from that database without rebuilding or reloading it. Everything else is a clean deploy from the canonical source.
+- **Build pod & registry hygiene (standing rule):** Always use fresh build pods (`oc start-build`) for builds. Once a build completes (or is cancelled/failed), delete its build pod so no build pods linger. Keep only the current image in each OpenShift ImageStream and remove older images from the internal image registry.
 
 ## Instructions
 
